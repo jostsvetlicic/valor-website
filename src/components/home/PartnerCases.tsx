@@ -30,7 +30,7 @@ const copy: Dict<{ eyebrow: string; title: string; intro: string; by: string; mo
 export default function PartnerCases({ locale = "en", eyebrow }: { locale?: Locale; eyebrow?: string }) {
   const t = copy[locale];
   return (
-    <Section id="partner-cases" tone="panel" className="py-20 md:py-28">
+    <Section id="partner-cases" tone="panel" className="py-16 md:py-24">
       <Container>
         <SectionHeading eyebrow={eyebrow ?? t.eyebrow} title={t.title} intro={t.intro} />
         <RevealGroup as="ul" stagger={0.1} className="mx-auto mt-14 grid max-w-5xl gap-8 md:grid-cols-2">
@@ -38,7 +38,7 @@ export default function PartnerCases({ locale = "en", eyebrow }: { locale?: Loca
             <RevealItem as="li" key={c.id} className="flex flex-col rounded-[1.75rem] border border-gold/15 bg-charcoal p-4 md:p-5">
               <VideoPlayer video={c} title={c.title[locale]} poster={c.poster} />
               <div className="px-2 pb-2 pt-5">
-                <p className="eyebrow text-[0.7rem]">{t.by}</p>
+                <p className="label-quiet">{t.by}</p>
                 <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-cream">{c.title[locale]}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-grey">{c.summary[locale]}</p>
               </div>

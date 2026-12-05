@@ -30,9 +30,9 @@ export default function StarBookButton({
         radius={999}
         thickness={2}
         duration={4}
-        glow={0.6}
+        glow={0.3}
         hover="lap"
-        className="group text-base font-semibold shadow-[0_12px_40px_-8px_rgba(201,168,76,0.65)]"
+        className="group text-base font-semibold shadow-[0_10px_30px_-12px_rgba(201,168,76,0.4)]"
         style={{ padding: "1rem 2rem" }}
       >
         <span className="inline-flex items-center gap-2">

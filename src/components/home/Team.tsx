@@ -89,7 +89,7 @@ export default function Team({ locale = "en" }: { locale?: Locale }) {
   const network = FEATURES.partners ? partners.filter((p) => p.tier === "network") : [];
 
   return (
-    <Section id="team" tone="panel" className="py-24 md:py-32">
+    <Section id="team" tone="panel" className="py-16 md:py-24">
       <Container>
         <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} intro={t.intro} />
 

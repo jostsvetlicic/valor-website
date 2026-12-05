@@ -1,151 +1,100 @@
-import { Container } from "@/components/Container";
-import BeforeAfter from "@/components/home/BeforeAfter";
-import LogoTicker from "@/components/home/LogoTicker";
+import { Fragment } from "react";
 import Link from "next/link";
 import { BookCallButton } from "@/components/Button";
-import { brand } from "@/config/brand";
+import ClientRow from "@/components/home/ClientRow";
 import HeroParticles from "@/components/home/HeroParticles";
+import HeroSystem from "@/components/home/HeroSystem";
+import { brand } from "@/config/brand";
 import { href, type Dict, type Locale } from "@/i18n";
 
-// Headline, split so each word can enter on its own beat.
-type Word = { text: string; gold?: boolean };
-const words = (line: string, goldFrom: number): Word[] =>
-  line.split(" ").map((text, i) => ({ text, gold: i >= goldFrom }));
+// Headline in two lines, the second in gold. Each word enters on its own beat.
+type Line = { text: string; gold?: boolean };
 
-const copy: Dict<{ headline: Word[]; description: string; book: string; solutions: string; demo: string }> = {
+const copy: Dict<{ headline: Line[]; description: string; book: string; demo: string }> = {
   en: {
-    headline: words("We build the system your business runs on.", 4),
+    headline: [{ text: "We build the system" }, { text: "your business runs on.", gold: true }],
     description: brand.description,
     book: "Book a discovery call",
-    solutions: "See solutions",
     demo: "Try the interactive demo",
   },
   sl: {
-    headline: words("Gradimo sistem, na katerem deluje vaše podjetje.", 2),
+    headline: [{ text: "Gradimo sistem, na katerem" }, { text: "deluje vaše podjetje.", gold: true }],
     description: brand.descriptionSl,
     book: "Rezervirajte uvodni klic",
-    solutions: "Poglejte rešitve",
     demo: "Preizkusite interaktivni demo",
   },
 };
 
-const WORD_START_MS = 120;
+const WORD_START_MS = 80;
 const WORD_STEP_MS = 55;
-const WORDS_TOTAL = Math.max(copy.en.headline.length, copy.sl.headline.length);
-const afterHeadline = (extra: number) => `${WORD_START_MS + WORDS_TOTAL * WORD_STEP_MS + extra}ms`;
-
-const demoEnter = {
-  "--enter-y": "24px",
-  "--enter-duration": "0.8s",
-  "--enter-delay": "300ms",
-} as React.CSSProperties;
+const enter = (delay: number, y = 16, duration = 0.6) =>
+  ({ "--enter-delay": `${delay}ms`, "--enter-y": `${y}px`, "--enter-duration": `${duration}s` }) as React.CSSProperties;
 
 /**
- * Homepage hero, one viewport tall: headline + CTA left, the Before/After
- * demo right, and the client ticker along the bottom so social proof is
- * visible before any scroll. On mobile the ticker sits between the text and
- * the demo for the same reason.
+ * Homepage hero. The headline runs wide on the left with the pitch and the
+ * two actions beside it; under them, across the full width, the live system
+ * panel (HeroSystem) shows example work arriving, being handled and landing
+ * in the client's tools. The client names close the hero.
  */
 export default function Hero({ locale = "en" }: { locale?: Locale }) {
   const t = copy[locale];
-  const headline = [t.headline];
+  let wordIndex = 0;
   return (
-    <section className="surface-base relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-6 pt-24 lg:pt-28">
+    <section className="surface-base relative isolate pb-10 pt-28 md:pb-12 md:pt-32 lg:pt-36">
       <HeroParticles />
-      <Container className="relative flex flex-1 items-center">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-          {/* Left: the quiet type */}
-          <div>
-            <h1 className="font-display t-hero text-cream text-balance">
-              {headline.map((line, li) => (
-                <span key={li} className="block">
-                  {line.map((word, wi) => {
-                    const index = headline.slice(0, li).flat().length + wi;
-                    return (
-                      <span key={wi}>
-                        <span
-                          className={`enter inline-block${word.gold ? " text-gold" : ""}`}
-                          style={
-                            {
-                              "--enter-y": "14px",
-                              "--enter-duration": "0.5s",
-                              "--enter-delay": `${WORD_START_MS + index * WORD_STEP_MS}ms`,
-                            } as React.CSSProperties
-                          }
-                        >
-                          {word.text}
-                        </span>
-                        {wi < line.length - 1 && " "}
+      <div className="relative mx-auto w-full max-w-[96rem] px-6 md:px-10">
+        <div className="grid items-end gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <h1 className="font-display t-hero text-cream">
+            {t.headline.map((line, li) => (
+              <Fragment key={line.text}>
+                {/* A real space between the two lines, so the heading reads as one
+                    sentence to search engines and screen readers. */}
+                {li > 0 && " "}
+                <span className={line.gold ? "block text-gold" : "block"}>
+                  {line.text.split(" ").map((word, wi, all) => (
+                    <span key={wi}>
+                      <span
+                        className="enter inline-block"
+                        style={enter(WORD_START_MS + wordIndex++ * WORD_STEP_MS, 18, 0.55)}
+                      >
+                        {word}
                       </span>
-                    );
-                  })}
+                      {wi < all.length - 1 && " "}
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </h1>
+              </Fragment>
+            ))}
+          </h1>
 
-            <p
-              style={
-                {
-                  "--enter-duration": "0.7s",
-                  "--enter-delay": "0ms",
-                } as React.CSSProperties
-              }
-              className="enter-settle mt-6 max-w-xl text-lg leading-relaxed text-grey"
-            >
+          <div className="lg:pb-2">
+            {/* The page's Largest Contentful Paint: it settles in without a fade. */}
+            <p style={enter(0, 10, 0.7)} className="enter-settle max-w-xl text-lg leading-relaxed text-grey">
               {t.description}
             </p>
-
-            <div
-              style={
-                {
-                  "--enter-duration": "0.55s",
-                  "--enter-delay": afterHeadline(80),
-                } as React.CSSProperties
-              }
-              className="enter mt-8 flex flex-wrap items-center gap-3"
-            >
-              <BookCallButton
-                href={brand.bookingUrl}
-                label={t.book}
-                className="cta-pulse"
-              />
+            <div style={enter(420)} className="enter mt-6 flex flex-wrap items-center gap-3">
+              <BookCallButton href={brand.bookingUrl} label={t.book} />
               <Link
-                href={href(locale, "/solutions")}
-                className="inline-flex items-center gap-2 rounded-pill border border-cream/25 px-6 py-3 text-[0.9375rem] font-medium text-cream transition-colors hover:border-gold hover:text-gold"
+                href={href(locale, "/demo")}
+                className="group inline-flex items-center gap-2 rounded-pill border border-cream/25 px-6 py-3 text-[0.9375rem] font-medium text-cream transition-colors hover:border-gold hover:text-gold"
               >
-                {t.solutions}
-                <span aria-hidden="true">→</span>
+                {t.demo}
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
+                  →
+                </span>
               </Link>
             </div>
-
-            <Link
-              href={href(locale, "/demo")}
-              style={{ "--enter-delay": afterHeadline(160) } as React.CSSProperties}
-              className="enter tap-area mt-5 inline-flex items-center gap-2 text-sm font-medium text-gold transition-colors hover:text-gold-light"
-            >
-              {t.demo}
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-
-          {/* Right: Before / After demo (desktop position) */}
-          <div style={demoEnter} className="enter hidden lg:block">
-            <BeforeAfter locale={locale} />
           </div>
         </div>
-      </Container>
 
-      {/* Social proof, inside the first viewport */}
-      <div style={{ "--enter-delay": afterHeadline(200) } as React.CSSProperties} className="enter relative mt-8">
-        <LogoTicker compact locale={locale} />
+        <div style={enter(260, 28, 0.9)} className="enter mt-10 lg:mt-12">
+          <HeroSystem locale={locale} />
+        </div>
+
+        <div style={enter(520)} className="enter mt-8 lg:mt-9">
+          <ClientRow locale={locale} />
+        </div>
       </div>
-
-      {/* Before / After demo (mobile position, after the ticker) */}
-      <Container className="relative mt-6 lg:hidden">
-        <div style={demoEnter} className="enter">
-          <BeforeAfter locale={locale} />
-        </div>
-      </Container>
     </section>
   );
 }

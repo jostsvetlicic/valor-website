@@ -30,6 +30,8 @@ export default function SectionHeading({
       <h2 className={clsx("mt-3 font-display t-section text-balance", light ? "text-obsidian" : "text-cream")}>
         {typeof title === "string" ? (
           // React Bits SplitText (GSAP): words rise into place as the heading scrolls in.
+          // The trigger matches Reveal's (8% above the bottom edge), so the title
+          // arrives with its eyebrow and intro instead of leaving a gap between them.
           <SplitText
             text={title}
             tag="span"
@@ -39,8 +41,8 @@ export default function SectionHeading({
             ease="power3.out"
             from={{ opacity: 0, y: 28 }}
             to={{ opacity: 1, y: 0 }}
-            threshold={0.15}
-            rootMargin="-60px"
+            threshold={0.08}
+            rootMargin="0px"
             textAlign={align === "left" ? "left" : "center"}
           />
         ) : (

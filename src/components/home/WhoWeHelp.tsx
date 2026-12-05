@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Container, Eyebrow } from "@/components/Container";
+import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 import { IconBuilding, IconBoat, IconCog } from "@/components/Icons";
@@ -14,7 +14,6 @@ import { clsx } from "@/lib/clsx";
 const industryIcons = [IconBuilding, IconBoat, IconCog];
 
 const copy: Dict<{
-  eyebrow: string;
   title: string;
   more: string;
   other: string;
@@ -26,8 +25,7 @@ const copy: Dict<{
   book: string;
 }> = {
   en: {
-    eyebrow: "Who we help",
-    title: "Built for businesses that run on messages and documents.",
+    title: "We help businesses that run on messages and documents.",
     more: "See how it works",
     other: "Hospitality, or another business heavy on messages and documents? We probably fit too.",
     all: "All industries",
@@ -47,8 +45,7 @@ const copy: Dict<{
     book: "Book a 20-minute call",
   },
   sl: {
-    eyebrow: "Komu pomagamo",
-    title: "Za podjetja, ki delajo s sporočili in dokumenti.",
+    title: "Pomagamo podjetjem, ki delajo s sporočili in dokumenti.",
     more: "Poglejte, kako deluje",
     other: "Gostinstvo ali drugo podjetje z veliko sporočil in dokumentov? Verjetno ustrezate tudi vi.",
     all: "Vse panoge",
@@ -80,15 +77,21 @@ export default function WhoWeHelp({ locale = "en" }: { locale?: Locale }) {
   const verdict = count === 0 ? t.verdicts[0] : count < 3 ? t.verdicts[1] : t.verdicts[2];
 
   return (
-    <Section id="who-we-help" tone="light" className="py-24 md:py-32">
+    <Section id="who-we-help" tone="light" className="py-20 md:py-28">
       <Container>
-        <Reveal className="mx-auto max-w-3xl text-center">
-          <Eyebrow>{t.eyebrow}</Eyebrow>
-          <h2 className="mt-3 font-display t-section text-obsidian text-balance">{t.title}</h2>
+        {/* The heading on the left, the note for everyone else on the right. */}
+        <Reveal className="grid items-end gap-x-12 gap-y-5 lg:grid-cols-[1.25fr_0.75fr]">
+          <h2 className="max-w-3xl font-display t-section text-obsidian">{t.title}</h2>
+          <p className="text-[0.95rem] leading-relaxed text-obsidian/70 lg:pb-1.5">
+            {t.other}{" "}
+            <Link href={href(locale, "/industries")} className="font-semibold text-obsidian underline underline-offset-4 hover:text-[#7a5d12]">
+              {t.all}
+            </Link>
+          </p>
         </Reveal>
 
         {/* Industries */}
-        <RevealGroup as="ul" stagger={0.08} className="mt-14 grid gap-4 lg:grid-cols-3">
+        <RevealGroup as="ul" stagger={0.08} className="mt-12 grid gap-4 lg:grid-cols-3">
           {industries.map(({ slug, copy: c }, i) => {
             const ind = c[locale];
             const Icon = industryIcons[i] ?? IconBuilding;
@@ -121,34 +124,48 @@ export default function WhoWeHelp({ locale = "en" }: { locale?: Locale }) {
             );
           })}
         </RevealGroup>
-        <Reveal as="p" className="mt-6 text-center text-sm text-obsidian/70">
-          {t.other}{" "}
-          <Link href={href(locale, "/industries")} className="font-semibold text-obsidian underline underline-offset-4 hover:text-[#7a5d12]">
-            {t.all}
-          </Link>
-        </Reveal>
-
-        {/* Self check: a premium dark card with a warm gold glow, so the
-            booking button is the brightest thing on the light section. */}
-        <Reveal className="mx-auto mt-16 max-w-4xl">
-          <div
-            className="relative overflow-hidden rounded-[2rem] border border-gold/30 p-7 text-cream shadow-[0_40px_90px_-40px_rgba(10,10,10,0.7)] md:p-10"
-            style={{
-              background:
-                "radial-gradient(80% 90% at 50% 0%, rgba(201,168,76,0.22) 0%, rgba(201,168,76,0.05) 50%, transparent 80%), linear-gradient(160deg, #1d170c 0%, #120f09 55%, #0b0a08 100%)",
-            }}
-          >
-            <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        {/* Self check: one plain dark card on the light section. The question
+            and the result sit on the left, the four signs on the right. */}
+        <Reveal className="mt-10">
+          <div className="grid gap-x-12 gap-y-8 rounded-[2rem] bg-obsidian p-7 text-cream shadow-[0_40px_90px_-50px_rgba(10,10,10,0.75)] md:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
               <h3 className="font-display t-section text-cream">{t.quizTitle}</h3>
-              <p className="text-base text-cream/80">{t.quizIntro}</p>
+              <p className="mt-2 text-base text-cream/75">{t.quizIntro}</p>
+
+              {/* How many apply */}
+              <div className="mt-7 flex items-center gap-4">
+                <span className="font-mono text-sm text-gold">
+                  {count}/{t.signs.length}
+                </span>
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream/10" aria-hidden="true">
+                  <span
+                    className="block h-full origin-left rounded-full bg-gold transition-transform duration-500 ease-out"
+                    style={{ transform: `scaleX(${count / t.signs.length})` }}
+                  />
+                </span>
+              </div>
+              <p className="mt-5 min-h-[3.5rem] text-lg font-medium leading-snug text-cream" aria-live="polite">
+                {verdict}
+              </p>
+              <a
+                href={brand.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-5 inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-gold px-6 py-3.5 text-[0.9375rem] font-semibold text-obsidian transition-[background-color,transform] duration-200 hover:bg-gold-light active:scale-[0.98]"
+              >
+                {t.book}
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                  →
+                </span>
+              </a>
             </div>
-            <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {t.signs.map((s, i) => (
                 <li key={s}>
                   <label
                     className={clsx(
-                      "flex h-full cursor-pointer items-start gap-3 rounded-2xl border px-4 py-4 backdrop-blur-sm transition-colors duration-200",
-                      checked[i] ? "border-gold bg-gold/[0.14]" : "border-cream/[0.14] bg-black/20 hover:border-gold/60",
+                      "flex h-full cursor-pointer items-start gap-3 rounded-2xl border px-4 py-4 transition-colors duration-200",
+                      checked[i] ? "border-gold bg-gold/[0.12]" : "border-cream/[0.14] bg-cream/[0.03] hover:border-cream/40",
                     )}
                   >
                     <input
@@ -171,36 +188,6 @@ export default function WhoWeHelp({ locale = "en" }: { locale?: Locale }) {
                 </li>
               ))}
             </ul>
-
-            {/* How many apply, as a gold meter */}
-            <div className="mt-7 flex items-center gap-4">
-              <span className="font-mono text-sm text-gold">
-                {count}/{t.signs.length}
-              </span>
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream/10" aria-hidden="true">
-                <span
-                  className="block h-full rounded-full bg-gradient-to-r from-gold to-gold-light transition-[width] duration-500 ease-out"
-                  style={{ width: `${(count / t.signs.length) * 100}%` }}
-                />
-              </span>
-            </div>
-
-            <div className="mt-7 flex flex-col items-stretch gap-5 md:flex-row md:items-center md:justify-between">
-              <p className="text-lg font-medium text-cream" aria-live="polite">
-                {verdict}
-              </p>
-              <a
-                href={brand.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cta-pulse group inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-gold px-6 py-4 text-base font-semibold sm:px-8 text-obsidian shadow-[0_12px_40px_-8px_rgba(201,168,76,0.65)] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-gold-light"
-              >
-                {t.book}
-                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
-                  →
-                </span>
-              </a>
-            </div>
           </div>
         </Reveal>
       </Container>

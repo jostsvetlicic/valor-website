@@ -45,9 +45,9 @@ export default function TechStrip({ locale = "en" }: { locale?: Locale }) {
   const items = Array.from({ length: REPEAT }, () => techStack).flat();
 
   return (
-    <section aria-label={t.label} className="motion-keep surface-base py-10 md:py-14">
+    <section aria-label={t.label} className="motion-keep surface-base py-9 md:py-11">
       <Container>
-        <p className="eyebrow text-center">{t.label}</p>
+        <p className="label-quiet text-center">{t.label}</p>
       </Container>
       <div className="tech-marquee relative mt-6 overflow-hidden md:mt-8">
         <div className="tech-track flex w-max">

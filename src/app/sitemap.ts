@@ -32,7 +32,7 @@ const priority = (route: string) =>
  * accurate, so this is a fixed date, not the build time: bump it whenever
  * page content changes.
  */
-const SITE_UPDATED = new Date("2026-11-12");
+const SITE_UPDATED = new Date("2026-12-06");
 
 /** Every page in both languages, each entry listing its en/sl alternates. */
 export default function sitemap(): MetadataRoute.Sitemap {

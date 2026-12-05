@@ -19,7 +19,7 @@ export default function BookingSteps({ locale = "en", className }: { locale?: Lo
   return (
     <div className={`text-left ${className ?? ""}`}>
       <div className="flex items-center justify-between gap-4">
-        <p className="eyebrow text-[0.8rem]">{t.title}</p>
+        <p className="label-quiet">{t.title}</p>
         <Link
           href={href(locale, "/process")}
           className="group hidden items-center gap-1.5 text-sm font-medium text-cream/80 transition-colors hover:text-gold sm:inline-flex"

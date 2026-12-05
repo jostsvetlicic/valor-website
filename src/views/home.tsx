@@ -12,7 +12,6 @@ import { seoMetadata } from "@/lib/seo";
 // initial bundle only contains what's visible above the fold.
 const WelcomeFilm = dynamic(() => import("@/components/home/WelcomeFilm"));
 const Problem = dynamic(() => import("@/components/home/Problem"));
-const Solution = dynamic(() => import("@/components/home/Solution"));
 const SavingsCalculator = dynamic(() => import("@/components/SavingsCalculator"));
 const HomeVideo = dynamic(() => import("@/components/home/HomeVideo"));
 const WhoWeHelp = dynamic(() => import("@/components/home/WhoWeHelp"));
@@ -32,13 +31,15 @@ export function homeMetadata(locale: Locale): Metadata {
 }
 
 export function HomeView({ locale }: { locale: Locale }) {
-  // The page reads as one story, in numbered chapters (see ChapterNav):
-  // problem, answer, fit, cost, process, proof, people, questions, booking.
+  // The page reads as one story (see ChapterNav for its chapters): what we
+  // do, the problem and how it is handled, who it fits, what it costs today,
+  // proof, people, questions, booking.
   return (
     <>
       <ChapterNav locale={locale} />
 
-      {/* Nav and footer live in the layouts. Hero includes the client ticker. */}
+      {/* Nav and footer live in the layouts. The hero shows the system at
+          work and ends with the client names. */}
       <Hero locale={locale} />
 
       {/* Partners and platforms we work with: moving logo strip. (A separate "Official
@@ -46,22 +47,19 @@ export function HomeView({ locale }: { locale: Locale }) {
           once a written partnership exists.) */}
       <TechStrip locale={locale} />
 
-      {/* Quick answers: four short videos from the pre-call set with Matteo. */}
-      <QuickAnswers locale={locale} />
-
-      {/* Welcome video, right after the client logos. */}
+      {/* Welcome video, right after the logos. */}
       {FEATURES.welcomeFilm && <WelcomeFilm locale={locale} />}
 
-      {/* 01 The problem, then the answer: "We make it stop." */}
+      {/* The problem and how VALOR handles it: the example inbox switches
+          itself to "With VALOR", then the three steps (read, draft, approve). */}
       <Problem locale={locale} />
-      <Solution locale={locale} />
 
-      {/* 02 Who we help: the industries, plus the "Is this you?" check.
+      {/* Who we help: the industries, plus the "Is this you?" check.
           (The service list lives on /services: everything is custom, so the
           homepage shows the problem, the answer and the fit instead.) */}
       <WhoWeHelp locale={locale} />
 
-      {/* 03 What manual work costs today, from the visitor's own numbers. */}
+      {/* What manual work costs today, from the visitor's own numbers. */}
       <SavingsCalculator locale={locale} />
 
       {/* Demo video appears once it has a real source in config/media.ts. */}
@@ -69,7 +67,7 @@ export function HomeView({ locale }: { locale: Locale }) {
         <HomeVideo id="demo" label={locale === "sl" ? "Poglejte v praksi" : "See it in action"} video={demoVideo} />
       )}
 
-      {/* 04 Proof: globe + verified numbers, then measured case studies
+      {/* Proof: globe + verified numbers, then measured case studies
           (hidden until one is verified) and references (off until
           FEATURES.references is on). */}
       <GlobeSection locale={locale} />
@@ -78,14 +76,16 @@ export function HomeView({ locale }: { locale: Locale }) {
       <PartnerCases locale={locale} />
       <References />
 
-      {/* 05 Team */}
+      {/* Team */}
       <Team locale={locale} />
 
-      {/* 06 Questions */}
+      {/* Questions: four short video answers from the pre-call set with
+          Matteo, then the written FAQ. */}
+      <QuickAnswers locale={locale} />
       <Faq locale={locale} />
 
-      {/* 07 Start: what happens after you book (the five process steps)
-          and the booking button (#book). */}
+      {/* Start: what happens after you book (the five process steps) and
+          the booking button (#book). */}
       <ClosingCta locale={locale} />
     </>
   );

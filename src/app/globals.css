@@ -134,15 +134,27 @@ html.lenis body {
     color: var(--color-gold);
   }
 
+  /* A quiet label for strips and panels (client row, platform strip, the
+     hero panel's columns): small and muted, where a gold eyebrow would
+     compete with the headings. */
+  .label-quiet {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: color-mix(in oklab, var(--color-cream) 52%, transparent);
+  }
+
   /* ---------------------------------------------------------------- */
   /*  Type scale. One set of sizes for the whole site, so headings stay  */
   /*  in proportion: tight leading and negative tracking that grows     */
   /*  with size (Apple's optical approach), semibold for presence.      */
   /* ---------------------------------------------------------------- */
   .t-hero {
-    font-size: clamp(2.4rem, 4.2vw, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.5rem, 5.1vw, 5rem);
+    line-height: 1.03;
+    letter-spacing: -0.04em;
     font-weight: 600;
   }
   .t-page {
@@ -431,21 +443,189 @@ html[data-navigated] .enter-settle-nav {
   animation: cta-pulse 2.6s ease-out infinite;
 }
 
-/* Stats: a brief gold flare when a count-up lands on its final value. */
+/* Stats: a small settle when a count-up lands on its final value. */
 @keyframes stat-flash {
   0% {
-    color: var(--color-gold-light);
-    text-shadow: 0 0 28px color-mix(in oklab, var(--color-gold) 90%, transparent);
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
   100% {
-    text-shadow: 0 0 0 transparent;
     transform: scale(1);
   }
 }
 .stat-flash {
   display: inline-block;
   animation: stat-flash 0.7s ease-out;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Homepage hero: the live system (components/home/HeroSystem).        */
+/*  Three example jobs travel in, through VALOR and out, on one 12 s    */
+/*  loop. Every job runs the same keyframes a third of a loop apart     */
+/*  (--f is its index, 0 to 2), so something is always moving and the   */
+/*  panel is never empty. Cards change transform and opacity only; the  */
+/*  travelling lights are SVG dashes on a path of length 100. Results   */
+/*  and status pills swap by sliding and scaling, not fading, so their  */
+/*  text is at full contrast whenever it can be seen.                   */
+/* ------------------------------------------------------------------ */
+.hs-anim {
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  /* Job 0 arrives just as the hero's own entrance finishes. */
+  animation-delay: calc(var(--f, 0) * 4s - 11.1s);
+}
+.hs [data-paused] * {
+  animation-play-state: paused !important;
+}
+.hs-wires {
+  animation: hs-fade 0.8s ease-out backwards;
+}
+@keyframes hs-fade {
+  from { opacity: 0; }
+}
+.hs-wire {
+  stroke: color-mix(in oklab, var(--color-cream) 17%, transparent);
+  stroke-width: 1;
+}
+/* The same line in gold, lit only while its job is travelling. */
+.hs-wire-hot {
+  stroke: var(--color-gold);
+  stroke-width: 1.25;
+}
+.hs-hot-in { animation-name: hs-hot-in; }
+.hs-hot-out { animation-name: hs-hot-out; }
+.hs-comet {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+/* A bright head with a longer dim tail; both leading ends stay together. */
+.hs-comet-head {
+  stroke: #f3dc9a;
+  stroke-dasharray: 10 300;
+  --from: 10;
+  --to: -124;
+}
+.hs-comet-tail {
+  stroke: color-mix(in oklab, var(--color-gold) 55%, transparent);
+  stroke-dasharray: 34 300;
+  --from: 34;
+  --to: -100;
+}
+/* VALOR's mark: one beat and one ring each time a job reaches it. The jobs
+   are 4 s apart, so these run on a 4 s loop in step with them. */
+.hs-core-ping,
+.hs-core-star {
+  animation: hs-core-ping 4s linear infinite both;
+  animation-delay: -11.1s;
+}
+.hs-core-star {
+  animation-name: hs-core-star;
+}
+.hs-orbit {
+  animation: hs-orbit 40s linear infinite;
+}
+@keyframes hs-orbit {
+  to { transform: rotate(360deg); }
+}
+.hs-comet-in { animation-name: hs-comet-in; }
+.hs-comet-out { animation-name: hs-comet-out; }
+.hs-in-card { animation-name: hs-in-card; }
+.hs-in-dot { animation-name: hs-in-dot; }
+.hs-in-check { animation-name: hs-in-check; }
+.hs-core-label { animation-name: hs-core-label; }
+.hs-out-skel { animation-name: hs-out-skel; }
+.hs-out-body { animation-name: hs-out-body; }
+.hs-out-flash { animation-name: hs-out-flash; }
+.hs-pill-wait { animation-name: hs-pill-wait; }
+.hs-pill-ok { animation-name: hs-pill-ok; }
+
+/* 0.0 s the message arrives, 5.3 s it is marked handled, 10.6 s it clears. */
+@keyframes hs-in-card {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); animation-timing-function: var(--ease-out); }
+  4.5% { opacity: 1; transform: none; }
+  44% { opacity: 1; }
+  47% { opacity: 0.8; }
+  89% { opacity: 0.8; transform: none; }
+  95%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
+}
+@keyframes hs-in-dot {
+  0%, 44% { opacity: 1; }
+  46%, 100% { opacity: 0; }
+}
+@keyframes hs-in-check {
+  0%, 44% { opacity: 0; transform: scale(0.6); animation-timing-function: var(--ease-out); }
+  47%, 100% { opacity: 1; transform: scale(1); }
+}
+/* 0.7 to 1.7 s: the light runs from the message to VALOR. */
+@keyframes hs-comet-in {
+  0%, 5.8% { stroke-dashoffset: var(--from); opacity: 0; }
+  6.4% { stroke-dashoffset: var(--from); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  14.2% { stroke-dashoffset: var(--to); opacity: 1; }
+  15%, 100% { stroke-dashoffset: var(--to); opacity: 0; }
+}
+/* 2.3 to 3.3 s: and on from VALOR to the client's system. */
+@keyframes hs-comet-out {
+  0%, 18.8% { stroke-dashoffset: var(--from); opacity: 0; }
+  19.4% { stroke-dashoffset: var(--from); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  27.2% { stroke-dashoffset: var(--to); opacity: 1; }
+  28%, 100% { stroke-dashoffset: var(--to); opacity: 0; }
+}
+@keyframes hs-hot-in {
+  0%, 5.8% { opacity: 0; }
+  8%, 13% { opacity: 0.55; }
+  17%, 100% { opacity: 0; }
+}
+@keyframes hs-hot-out {
+  0%, 18.8% { opacity: 0; }
+  21%, 26% { opacity: 0.55; }
+  30%, 100% { opacity: 0; }
+}
+/* 4 s loop: a job arrives at 1.7 s (42.5%). */
+@keyframes hs-core-ping {
+  0%, 41% { opacity: 0; transform: scale(1); }
+  43% { opacity: 0.85; transform: scale(1); animation-timing-function: var(--ease-out); }
+  68%, 100% { opacity: 0; transform: scale(1.55); }
+}
+@keyframes hs-core-star {
+  0%, 41% { transform: scale(1); animation-timing-function: var(--ease-out); }
+  46% { transform: scale(1.16); animation-timing-function: ease-in-out; }
+  60%, 100% { transform: scale(1); }
+}
+@keyframes hs-core-label {
+  0%, 11.5% { opacity: 0; transform: translate3d(0, 5px, 0); }
+  13.5%, 27% { opacity: 1; transform: none; }
+  29.5%, 100% { opacity: 0; transform: translate3d(0, -5px, 0); }
+}
+/* 3.3 s the result lands, 5.3 s a person approves it. The result slides in
+   from the left (the way the light came) and pushes the placeholder out to
+   the right; at the end of the loop the placeholder pushes it out again. */
+@keyframes hs-out-skel {
+  0%, 27% { transform: none; animation-timing-function: var(--ease-out); }
+  30.5%, 92% { transform: translate3d(104%, 0, 0); }
+  92.01% { transform: translate3d(-104%, 0, 0); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  96.5%, 100% { transform: none; }
+}
+@keyframes hs-out-body {
+  0%, 27% { transform: translate3d(-104%, 0, 0); animation-timing-function: var(--ease-out); }
+  30.5% { transform: none; }
+  92% { transform: none; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  96.5%, 100% { transform: translate3d(104%, 0, 0); }
+}
+@keyframes hs-out-flash {
+  0%, 27% { opacity: 0; }
+  28% { opacity: 0.9; }
+  40%, 100% { opacity: 0; }
+}
+/* "Needs approval" shrinks away and "Approved" pops in its place. */
+@keyframes hs-pill-wait {
+  0%, 44% { transform: scale(1); animation-timing-function: ease-in; }
+  45.2%, 100% { transform: scale(0); }
+}
+@keyframes hs-pill-ok {
+  0%, 44.8% { transform: scale(0); animation-timing-function: var(--ease-out); }
+  46.6% { transform: scale(1.1); animation-timing-function: ease-in-out; }
+  47.8%, 100% { transform: scale(1); }
 }
 
 /* ------------------------------------------------------------------ */
@@ -764,30 +944,59 @@ html[data-navigated] .enter-settle-nav {
   from { opacity: 0; }
 }
 
-/* Savings calculator range sliders: gold thumb on a hairline track. */
+/* Savings calculator sliders: the track fills in gold up to the thumb
+   (--fill is set by the component), with a round thumb that grows a little
+   while it is held. */
 .calc-range {
   appearance: none;
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--color-cream) 14%, transparent);
+  background: linear-gradient(
+    to right,
+    var(--color-gold) var(--fill, 0%),
+    color-mix(in oklab, var(--color-cream) 14%, transparent) var(--fill, 0%)
+  );
   accent-color: var(--color-gold);
+  cursor: pointer;
 }
 .calc-range::-webkit-slider-thumb {
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--color-gold);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-gold) 25%, transparent);
-  cursor: pointer;
+  background: var(--color-cream);
+  border: 5px solid var(--color-gold);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  cursor: grab;
+  transition: transform 0.15s var(--ease-out);
+}
+.calc-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  cursor: grabbing;
+}
+.calc-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
 }
 .calc-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: 0;
+  width: 12px;
+  height: 12px;
+  border: 5px solid var(--color-gold);
   border-radius: 50%;
-  background: var(--color-gold);
-  cursor: pointer;
+  background: var(--color-cream);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  cursor: grab;
+}
+/* The typed value beside each slider: no browser spin buttons. */
+.calc-num {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.calc-num::-webkit-outer-spin-button,
+.calc-num::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 /* Demo: a soft gold scan line sweeping the document while the agent reads. */
@@ -940,15 +1149,45 @@ html[data-navigated] .enter-settle-nav {
   background: linear-gradient(to bottom, #f7f2ea 0%, var(--color-cream) 22%, #f2ece2 100%);
   color: var(--color-obsidian);
   border-radius: 2.5rem;
-  /* Warm halo spilling into the dark sections above and below. */
+  /* A faint warm edge where the sheet meets the dark sections around it. */
   box-shadow:
-    0 -40px 120px -30px rgba(201, 168, 76, 0.28),
-    0 40px 120px -30px rgba(201, 168, 76, 0.22),
-    0 0 0 1px rgba(201, 168, 76, 0.18);
+    0 -30px 90px -40px rgba(201, 168, 76, 0.1),
+    0 30px 90px -40px rgba(201, 168, 76, 0.08),
+    0 0 0 1px rgba(201, 168, 76, 0.14);
 }
 @media (min-width: 768px) {
   .surface-light {
     border-radius: 3.5rem;
+  }
+}
+
+/* Globe section sky (components/home/StarField). The still stars fade out
+   towards the top and bottom so the sky melts into the sections around it;
+   the twinkling ones change opacity and size only. */
+.star-sky {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+}
+.star-calm::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -2.5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.7) 62%, rgba(5, 5, 5, 0) 100%);
+}
+.star-twinkle {
+  animation: star-twinkle 4s ease-in-out infinite alternate both;
+  will-change: opacity, transform;
+}
+@keyframes star-twinkle {
+  from {
+    opacity: 0.12;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15);
   }
 }
 

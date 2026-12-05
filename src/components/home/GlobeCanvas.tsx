@@ -7,11 +7,10 @@ import { clsx } from "@/lib/clsx";
 import type { Dict, Locale } from "@/i18n";
 import { prefersReducedMotion } from "@/lib/motion";
 
-type Location = { name: string; lat: number; lng: number; hq?: boolean };
+type Location = { name: string; lat: number; lng: number; hub?: boolean };
 
 // Tooltip names in Slovenian, keyed by the English name.
 const SL_NAMES: Record<string, string> = {
-  "Bali, Indonesia (HQ)": "Bali, Indonezija (sedež)",
   Croatia: "Hrvaška",
   Slovenia: "Slovenija",
   "Hong Kong": "Hongkong",
@@ -23,16 +22,18 @@ const SL_NAMES: Record<string, string> = {
 };
 
 const ARIA: Dict = {
-  en: "A spinning globe with gold arcs from VALOR's headquarters in Bali to clients in Croatia, Slovenia, Hong Kong, Singapore, the United Arab Emirates, Australia, the United Kingdom and South Africa.",
-  sl: "Vrteči se globus z zlatimi loki od sedeža VALOR na Baliju do strank na Hrvaškem, v Sloveniji, Hongkongu, Singapurju, Združenih arabskih emiratih, Avstraliji, Združenem kraljestvu in Južni Afriki.",
+  en: "A slowly turning globe with gold arcs running from Slovenia to the other countries where VALOR has clients: Croatia, Hong Kong, Singapore, the United Arab Emirates, Australia, the United Kingdom and South Africa.",
+  sl: "Počasi vrteči se globus z zlatimi loki iz Slovenije v druge države, kjer ima VALOR stranke: Hrvaško, Hongkong, Singapur, Združene arabske emirate, Avstralijo, Združeno kraljestvo in Južno Afriko.",
 };
 
-const HQ: Location = { name: "Bali, Indonesia (HQ)", lat: -8.41, lng: 115.19, hq: true };
+// The arcs start in Slovenia and run out to the other client countries
+// (the eight countries counted in content/stats.ts).
+const HUB: Location = { name: "Slovenia", lat: 46.15, lng: 14.99, hub: true };
 
 const LOCATIONS: Location[] = [
-  HQ,
-  { name: "Croatia", lat: 45.1, lng: 15.2 },
-  { name: "Slovenia", lat: 46.15, lng: 14.99 },
+  HUB,
+  // The Croatian dot sits on the southern coast, clear of the Slovenian one.
+  { name: "Croatia", lat: 42.65, lng: 18.09 },
   { name: "Hong Kong", lat: 22.32, lng: 114.17 },
   { name: "Singapore", lat: 1.35, lng: 103.82 },
   { name: "United Arab Emirates", lat: 25.2, lng: 55.27 },
@@ -41,9 +42,9 @@ const LOCATIONS: Location[] = [
   { name: "South Africa", lat: -30.56, lng: 22.94 },
 ];
 
-const ARCS = LOCATIONS.filter((l) => !l.hq).map((l, i) => ({
-  startLat: HQ.lat,
-  startLng: HQ.lng,
+const ARCS = LOCATIONS.filter((l) => !l.hub).map((l, i) => ({
+  startLat: HUB.lat,
+  startLng: HUB.lng,
   endLat: l.lat,
   endLng: l.lng,
   delay: i * 350,
@@ -51,10 +52,17 @@ const ARCS = LOCATIONS.filter((l) => !l.hq).map((l, i) => ({
 
 const GOLD = "#c9a84c";
 
+// The globe opens on Europe, turns east (out towards Asia and Australia, the
+// way the arcs run) and then comes back, between these two views (longitude
+// of the point facing the visitor). Slovenia stays in the picture at both ends.
+const SWAY = { west: 5, east: 86, start: 20 };
+const TURN_SPEED = 0.8;
 
 /**
  * WebGL globe (globe.gl / three.js). Nothing heavy loads until the container
- * is near the viewport; rendering pauses whenever it scrolls off-screen.
+ * is near the viewport; rendering pauses whenever it scrolls off-screen. The
+ * canvas is transparent: the stars around it are the section's own sky
+ * (components/home/StarField).
  */
 export default function GlobeCanvas({ className, locale = "en" }: { className?: string; locale?: Locale }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -114,7 +122,7 @@ export default function GlobeCanvas({ className, locale = "en" }: { className?: 
         .pointLng("lng")
         .pointColor(() => "#ffffff")
         .pointAltitude(0.015)
-        .pointRadius((d) => ((d as Location).hq ? 1.3 : 1))
+        .pointRadius((d) => ((d as Location).hub ? 1.35 : 1))
         .pointLabel(() => "")
         .onPointHover((d) => setHovered(d ? (d as Location).name : null))
         .arcsData(ARCS)
@@ -125,14 +133,14 @@ export default function GlobeCanvas({ className, locale = "en" }: { className?: 
         .arcDashGap(0.35)
         .arcDashInitialGap((d) => (d as { delay: number }).delay / 1000)
         .arcDashAnimateTime(reduce ? 4200 : 2800)
-        .ringsData([HQ])
+        .ringsData([HUB])
         .ringLat("lat")
         .ringLng("lng")
         .ringColor(() => (t: number) => `rgba(201,168,76,${1 - t})`)
         .ringMaxRadius(5)
         .ringPropagationSpeed(2.5)
         .ringRepeatPeriod(1600)
-        .pointOfView({ lat: 12, lng: 80, altitude: 1.75 });
+        .pointOfView({ lat: 18, lng: SWAY.start, altitude: 1.8 });
 
       const material = globe.globeMaterial() as InstanceType<typeof THREE.MeshPhongMaterial>;
       material.color = new THREE.Color("#0b1117");
@@ -144,9 +152,27 @@ export default function GlobeCanvas({ className, locale = "en" }: { className?: 
       controls.enablePan = false;
       // Keeps turning under the OS "reduce motion" setting, just slower.
       controls.autoRotate = true;
-      controls.autoRotateSpeed = reduce ? 0.3 : 0.55;
       controls.minPolarAngle = Math.PI * 0.3;
       controls.maxPolarAngle = Math.PI * 0.7;
+
+      // Sway: head east first (from Europe out to the other countries), turn
+      // round at each end, and slow down near the ends so the turn is soft.
+      // In three.js a positive speed moves the view west. If the visitor
+      // drags the globe away, it heads back at full speed.
+      const turn = reduce ? TURN_SPEED * 0.5 : TURN_SPEED;
+      let heading: 1 | -1 = 1;
+      const steer = () => {
+        if (!globe) return;
+        const { lng } = globe.pointOfView();
+        if (lng <= SWAY.west) heading = 1;
+        else if (lng >= SWAY.east) heading = -1;
+        const p = (lng - SWAY.west) / (SWAY.east - SWAY.west);
+        const ease = p <= 0 || p >= 1 ? 1 : Math.max(0.2, Math.sin(Math.PI * p));
+        controls.autoRotateSpeed = -heading * turn * ease;
+      };
+      steer();
+      controls.addEventListener("change", steer);
+      disposers.push(() => controls.removeEventListener("change", steer));
 
       // Tooltip follows the pointer (positioned directly, no re-render per move).
       const move = (e: PointerEvent) => {
@@ -166,32 +192,6 @@ export default function GlobeCanvas({ className, locale = "en" }: { className?: 
       disposers.push(() => {
         el.removeEventListener("pointerenter", pause);
         el.removeEventListener("pointerleave", resume);
-      });
-
-      // Star field: a shell of points far behind the globe (radius 100).
-      const count = 1400;
-      const positions = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        const r = 700 + Math.random() * 400;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-        positions[i * 3 + 2] = r * Math.cos(phi);
-      }
-      const starGeometry = new THREE.BufferGeometry();
-      starGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      const starMaterial = new THREE.PointsMaterial({
-        color: 0xffffff,
-        size: 1.4,
-        sizeAttenuation: false,
-        transparent: true,
-        opacity: 0.55,
-      });
-      globe.scene().add(new THREE.Points(starGeometry, starMaterial));
-      disposers.push(() => {
-        starGeometry.dispose();
-        starMaterial.dispose();
       });
 
       resizeObserver = new ResizeObserver(() => {

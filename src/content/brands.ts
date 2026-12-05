@@ -1,8 +1,9 @@
 /**
- * VALOR, client / brand logos for the BrandLogoBar below the hero.
+ * VALOR, client / brand logos for the client row under the homepage hero
+ * (components/home/ClientRow).
  *
  * Real clients only, never an invented company. Names were supplied by the
- * owner; until a logo file exists the ticker shows the name as a wordmark.
+ * owner; until a logo file exists the row shows the name as a wordmark.
  *
  * Only entries with `verified: true` render, and the whole strip is hidden
  * while none are verified. Set `verified: true` once the client has agreed
@@ -19,6 +20,8 @@ export type Brand = {
   name: string;
   /** Path under /public, e.g. "/brands/acme.svg". Omit to show the name. */
   logoSrc?: string;
+  /** Logos show in one colour (white) by default; set true to keep the file's own colours. */
+  keepColors?: boolean;
   /** Optional link to the client's site. */
   url?: string;
   /** Client confirmed and agreed to be shown publicly. */

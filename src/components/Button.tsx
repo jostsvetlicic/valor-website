@@ -17,7 +17,7 @@ const base =
   "relative inline-flex items-center justify-center gap-2 rounded-pill px-6 py-3 text-[0.9375rem] font-semibold transition-colors duration-300 will-change-transform";
 
 const variants: Record<Variant, string> = {
-  gold: "bg-gold text-obsidian hover:bg-gold-light shadow-[0_10px_40px_-12px_color-mix(in_oklab,var(--color-gold)_70%,transparent)]",
+  gold: "bg-gold text-obsidian hover:bg-gold-light shadow-[0_10px_30px_-14px_color-mix(in_oklab,var(--color-gold)_45%,transparent)]",
   ghost:
     "border border-gold/40 text-cream hover:border-gold hover:text-gold bg-transparent",
 };
@@ -76,7 +76,7 @@ export function MagneticButton({
       {variant === "gold" && (
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -inset-4 -z-10 rounded-pill bg-gold/40 blur-2xl"
+          className="pointer-events-none absolute -inset-3 -z-10 rounded-pill bg-gold/25 blur-xl"
           style={{ opacity: glow, scale: glowScale }}
         />
       )}
