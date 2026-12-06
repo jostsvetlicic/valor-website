@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import Hero from "@/components/home/Hero";
 import { FEATURES } from "@/config/features";
 import ChapterNav from "@/components/home/ChapterNav";
-import TechStrip from "@/components/home/TechStrip";
 import { demoVideo, type VideoConfig } from "@/config/media";
 import type { Locale } from "@/i18n";
 import { seoMetadata } from "@/lib/seo";
@@ -11,7 +10,8 @@ import { seoMetadata } from "@/lib/seo";
 // Below-fold components, code-split into separate JS chunks so the
 // initial bundle only contains what's visible above the fold.
 const WelcomeFilm = dynamic(() => import("@/components/home/WelcomeFilm"));
-const Problem = dynamic(() => import("@/components/home/Problem"));
+const TodayWith = dynamic(() => import("@/components/home/TodayWith"));
+const TechStrip = dynamic(() => import("@/components/home/TechStrip"));
 const SavingsCalculator = dynamic(() => import("@/components/SavingsCalculator"));
 const HomeVideo = dynamic(() => import("@/components/home/HomeVideo"));
 const WhoWeHelp = dynamic(() => import("@/components/home/WhoWeHelp"));
@@ -31,32 +31,31 @@ export function homeMetadata(locale: Locale): Metadata {
 }
 
 export function HomeView({ locale }: { locale: Locale }) {
-  // The page reads as one story (see ChapterNav for its chapters): what we
-  // do, the problem and how it is handled, who it fits, what it costs today,
+  // The page reads as one story (see ChapterNav for its chapters), one idea
+  // per section: what we do, what changes, who it fits, what it costs today,
   // proof, people, questions, booking.
   return (
     <>
       <ChapterNav locale={locale} />
 
-      {/* Nav and footer live in the layouts. The hero shows the system at
-          work and ends with the client names. */}
+      {/* Nav and footer live in the layouts. The hero is one sentence, one
+          button and one moving picture of the work, then the client names. */}
       <Hero locale={locale} />
+
+      {/* Welcome video, right after the hero. */}
+      {FEATURES.welcomeFilm && <WelcomeFilm locale={locale} />}
+
+      {/* What changes: orders, documents and questions, today and with VALOR. */}
+      <TodayWith locale={locale} />
 
       {/* Partners and platforms we work with: moving logo strip. (A separate "Official
           partners" strip, components/home/OfficialPartners, can be added here
           once a written partnership exists.) */}
       <TechStrip locale={locale} />
 
-      {/* Welcome video, right after the logos. */}
-      {FEATURES.welcomeFilm && <WelcomeFilm locale={locale} />}
-
-      {/* The problem and how VALOR handles it: the example inbox switches
-          itself to "With VALOR", then the three steps (read, draft, approve). */}
-      <Problem locale={locale} />
-
-      {/* Who we help: the industries, plus the "Is this you?" check.
-          (The service list lives on /services: everything is custom, so the
-          homepage shows the problem, the answer and the fit instead.) */}
+      {/* Who we help: the three industries. (The service list lives on
+          /services: everything is custom, so the homepage shows the change
+          and the fit instead.) */}
       <WhoWeHelp locale={locale} />
 
       {/* What manual work costs today, from the visitor's own numbers. */}
@@ -77,12 +76,12 @@ export function HomeView({ locale }: { locale: Locale }) {
       <References />
 
       {/* Team */}
-      <Team locale={locale} />
+      <Team locale={locale} plain />
 
       {/* Questions: four short video answers from the pre-call set with
           Matteo, then the written FAQ. */}
       <QuickAnswers locale={locale} />
-      <Faq locale={locale} />
+      <Faq locale={locale} plain />
 
       {/* Start: what happens after you book (the five process steps) and
           the booking button (#book). */}

@@ -6,7 +6,7 @@ import { clsx } from "@/lib/clsx";
 
 /** Homepage chapters, in page order. Each id must exist on the page. */
 const chapters: { id: string; label: Dict }[] = [
-  { id: "problem", label: { en: "How it works", sl: "Kako deluje" } },
+  { id: "problem", label: { en: "What changes", sl: "Kaj se spremeni" } },
   { id: "who-we-help", label: { en: "Who we help", sl: "Komu pomagamo" } },
   { id: "calculator", label: { en: "Your cost today", sl: "Vaš strošek danes" } },
   { id: "reach", label: { en: "Where we work", sl: "Kje delamo" } },

@@ -14,6 +14,8 @@ const ui: Dict<{
   eyebrow: string;
   title: string;
   intro: string;
+  /** The homepage keeps to the first sentence; the cards say the rest. */
+  introShort: string;
   core: string;
   devTitle: string;
   devText: (total: number, core: number) => string;
@@ -28,6 +30,7 @@ const ui: Dict<{
     eyebrow: "Team",
     title: "The team behind your system",
     intro: "One team from the first call to a running system. Jošt leads strategy and the client relationship, Mikhail builds the customer side of the AI, and Nikita builds the systems underneath it.",
+    introShort: "One team from the first call to a running system.",
     core: "VALOR core team",
     devTitle: "Development team",
     devText: (total, core) => `${total} developers, ${core} of them core developers on every build.`,
@@ -42,6 +45,7 @@ const ui: Dict<{
     eyebrow: "Ekipa",
     title: "Ekipa za vašim sistemom",
     intro: "Ena ekipa od prvega klica do delujočega sistema. Jošt vodi strategijo in odnos s stranko, Mikhail gradi del AI, ki ga vidijo stranke, Nikita pa sisteme v ozadju.",
+    introShort: "Ena ekipa od prvega klica do delujočega sistema.",
     core: "Jedrna ekipa VALOR",
     devTitle: "Razvojna ekipa",
     devText: (total, core) => `${total} razvijalcev, od tega ${core} jedrna na vsakem projektu.`,
@@ -80,8 +84,11 @@ function Arrow() {
   );
 }
 
-/** Core team, then the featured partner, then the wider partner network. */
-export default function Team({ locale = "en" }: { locale?: Locale }) {
+/**
+ * Core team, then the featured partner, then the wider partner network.
+ * `plain` (the homepage) drops the small labels and keeps the intro to one line.
+ */
+export default function Team({ locale = "en", plain = false }: { locale?: Locale; plain?: boolean }) {
   const t = ui[locale];
   // Placeholder cards stay hidden until real names exist (content/team.ts).
   const members = team.filter((m) => !m.placeholder);
@@ -91,13 +98,20 @@ export default function Team({ locale = "en" }: { locale?: Locale }) {
   return (
     <Section id="team" tone="panel" className="py-16 md:py-24">
       <Container>
-        <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} intro={t.intro} />
+        <SectionHeading
+          align="left"
+          eyebrow={plain ? undefined : t.eyebrow}
+          title={t.title}
+          intro={plain ? t.introShort : t.intro}
+        />
 
         {/* 1. Core team */}
-        <Reveal className="mt-14">
-          <GroupLabel>{t.core}</GroupLabel>
-        </Reveal>
-        <RevealGroup as="ul" stagger={0.08} className="mt-5 grid gap-4 md:grid-cols-3">
+        {!plain && (
+          <Reveal className="mt-14">
+            <GroupLabel>{t.core}</GroupLabel>
+          </Reveal>
+        )}
+        <RevealGroup as="ul" stagger={0.08} className={plain ? "mt-12 grid gap-4 md:grid-cols-3" : "mt-5 grid gap-4 md:grid-cols-3"}>
           {members.map((m, i) => {
             return (
               <RevealItem as="li" key={`${m.name.en}-${i}`} className="h-full">

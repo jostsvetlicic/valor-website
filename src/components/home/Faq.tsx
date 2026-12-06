@@ -99,7 +99,7 @@ function FaqItem({
   );
 }
 
-export default function Faq({ locale = "en" }: { locale?: Locale }) {
+export default function Faq({ locale = "en", plain = false }: { locale?: Locale; plain?: boolean }) {
   const t = copy[locale];
   // One question open at a time; all start closed.
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -119,8 +119,9 @@ export default function Faq({ locale = "en" }: { locale?: Locale }) {
       <Container>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal className="lg:sticky lg:top-32 lg:self-start">
-            <p className="eyebrow">{t.eyebrow}</p>
-            <h2 className="mt-3 font-display t-section text-obsidian">{t.title}</h2>
+            {/* `plain` (the homepage): the title alone, no label above it. */}
+            {!plain && <p className="eyebrow">{t.eyebrow}</p>}
+            <h2 className={plain ? "font-display t-section text-obsidian" : "mt-3 font-display t-section text-obsidian"}>{t.title}</h2>
             <div className="mt-8 rounded-3xl bg-obsidian p-7 text-cream">
               <p className="font-display text-xl font-semibold">{t.askTitle}</p>
               <p className="mt-2 text-sm leading-relaxed text-grey">{t.askText}</p>
