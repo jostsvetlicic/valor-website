@@ -10,7 +10,7 @@ import { seoMetadata } from "@/lib/seo";
 // Below-fold components, code-split into separate JS chunks so the
 // initial bundle only contains what's visible above the fold.
 const WelcomeFilm = dynamic(() => import("@/components/home/WelcomeFilm"));
-const TodayWith = dynamic(() => import("@/components/home/TodayWith"));
+const OneOrder = dynamic(() => import("@/components/home/OneOrder"));
 const TechStrip = dynamic(() => import("@/components/home/TechStrip"));
 const SavingsCalculator = dynamic(() => import("@/components/SavingsCalculator"));
 const HomeVideo = dynamic(() => import("@/components/home/HomeVideo"));
@@ -32,8 +32,8 @@ export function homeMetadata(locale: Locale): Metadata {
 
 export function HomeView({ locale }: { locale: Locale }) {
   // The page reads as one story (see ChapterNav for its chapters), one idea
-  // per section: what we do, what changes, who it fits, what it costs today,
-  // proof, people, questions, booking.
+  // per section: what we do, one order followed from start to finish, who it
+  // fits, what it costs today, proof, people, questions, booking.
   return (
     <>
       <ChapterNav locale={locale} />
@@ -45,8 +45,9 @@ export function HomeView({ locale }: { locale: Locale }) {
       {/* Welcome video, right after the hero. */}
       {FEATURES.welcomeFilm && <WelcomeFilm locale={locale} />}
 
-      {/* What changes: orders, documents and questions, today and with VALOR. */}
-      <TodayWith locale={locale} />
+      {/* What we do, shown on one order: the film "One order" as a scroll
+          story, from the customer's email to the approved order in the ERP. */}
+      <OneOrder locale={locale} />
 
       {/* Partners and platforms we work with: moving logo strip. (A separate "Official
           partners" strip, components/home/OfficialPartners, can be added here

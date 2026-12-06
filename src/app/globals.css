@@ -1529,3 +1529,1204 @@ html[data-navigated] .enter-settle-nav {
   12%, 85% { opacity: 1; transform: none; }
   100% { opacity: 0.3; transform: translateX(-6px); }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Homepage: one order (components/home/OneOrder + OneOrderScroll).    */
+/*  The film "One order" as a pinned scroll story: the client's own     */
+/*  tools laid out left to right on a board, and a camera that moves    */
+/*  from one to the next as the visitor scrolls. Colour carries the     */
+/*  story, as in the film: cream paper = as it arrives, gold = VALOR,   */
+/*  amber = needs a person, green = approved.                           */
+/*                                                                      */
+/*  Everything on the board is sized in em of the view's font size,     */
+/*  which follows the screen, so the board scales as one piece. The     */
+/*  script only writes the step (.oo-r1 to .oo-r6 = "reached"), the     */
+/*  camera (--oo-cam) and the line (--oo-line, --oo-head). The rest is  */
+/*  transitions on transform and opacity.                               */
+/* ------------------------------------------------------------------ */
+.oo {
+  /* Scroll distance of one step while the stage is pinned. */
+  --oo-unit: 54vh;
+  /* Head start for the camera before a step's own motion begins. */
+  --oo-wait: 0.7s;
+  /* Moments inside the approval step: the choice, then the approval. */
+  --oo-use: 1.2s;
+  --oo-ok: 2.05s;
+  --oo-amber: #f2a33a;
+  --oo-green: #34d399;
+  --oo-move: 1.05s cubic-bezier(0.65, 0, 0.25, 1);
+  position: relative;
+  height: calc(100vh + 6 * var(--oo-unit));
+  height: calc(100svh + 6 * var(--oo-unit));
+  margin-top: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .oo {
+    --oo-unit: 50vh;
+    --oo-wait: 0.35s;
+    margin-top: 3rem;
+  }
+}
+.oo-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  padding-top: 4.5rem;
+  overflow: hidden;
+  overflow: clip;
+}
+/* The film's board: a faint dot grid that fades out towards the edges. */
+.oo-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(245, 240, 232, 0.06) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 64% at 50% 46%, black 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 64% at 50% 46%, black 30%, transparent 100%);
+}
+/* Screens too short to pin: the stage is a plain block and the steps play
+   on a timer (OneOrderScroll adds .oo-auto). */
+.oo.oo-auto {
+  height: auto;
+}
+.oo-auto .oo-stage {
+  position: relative;
+  height: 32rem;
+}
+
+/* The picture. One em here is the board's unit. */
+.oo-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: min(19px, calc(100vw / 24.5), calc((100vh - 13.5rem) / 23.5));
+  font-size: min(19px, calc(100vw / 24.5), calc((100svh - 13.5rem) / 23.5));
+  line-height: 1.3;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 640px) {
+  .oo-view {
+    font-size: min(20px, calc(100vw / 38), calc((100vh - 11.25rem) / 29));
+    font-size: min(20px, calc(100vw / 38), calc((100svh - 11.25rem) / 29));
+  }
+}
+@media (min-width: 1024px) {
+  .oo-view {
+    font-size: min(24px, calc(100vw / 68), calc((100vh - 11.25rem) / 29));
+    font-size: min(24px, calc(100vw / 68), calc((100svh - 11.25rem) / 29));
+  }
+}
+.oo-auto .oo-view {
+  font-size: min(20px, calc(100vw / 38), calc(20.75rem / 29));
+}
+/* Wide screens: the windows next to the framed pair fade out towards the
+   screen edges. The widest pair is 61.5em, so the fade never reaches it. */
+@media (min-width: 1024px) {
+  .oo-view::before,
+  .oo-view::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    width: calc((100% - 62em) / 2);
+    pointer-events: none;
+  }
+  .oo-view::before {
+    left: 0;
+    background: linear-gradient(to right, #050505 14%, rgba(5, 5, 5, 0));
+  }
+  .oo-view::after {
+    right: 0;
+    background: linear-gradient(to left, #050505 14%, rgba(5, 5, 5, 0));
+  }
+}
+.oo-board {
+  --oo-cam0: 10.5em;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 3em;
+  width: max-content;
+  transform: translate3d(calc(var(--oo-cam, var(--oo-cam0)) * -1), 0, 0);
+  will-change: transform;
+}
+@media (min-width: 1024px) {
+  .oo-board {
+    --oo-cam0: 22.5em;
+    gap: 5em;
+  }
+}
+.oo-ready .oo-board {
+  transition: transform var(--oo-move);
+}
+
+/* VALOR's line, drawn as far as the order has come, and the mark at its head. */
+.oo-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-gold), #f1dc9c);
+  box-shadow: 0 0 0.9em rgba(221, 191, 106, 0.6);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--oo-line, 0));
+}
+.oo-head {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3em;
+  height: 2.3em;
+  margin: -1.15em 0 0 -1.7em;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 30%, #261e0e 0%, #0e0c08 72%);
+  box-shadow:
+    0 0 0 1px rgba(221, 191, 106, 0.8),
+    0 0 1.4em -0.2em rgba(221, 191, 106, 0.65);
+  opacity: 0;
+  transform: translate3d(var(--oo-head, 0px), 0, 0) scale(0.5);
+}
+.oo-r2 .oo-head {
+  opacity: 1;
+  transform: translate3d(var(--oo-head, 0px), 0, 0);
+}
+.oo-ready .oo-line {
+  transition: transform var(--oo-move);
+}
+.oo-ready .oo-head {
+  transition:
+    transform var(--oo-move),
+    opacity 0.4s ease;
+}
+
+/* A window on the board. In focus it is fully lit; the others wait, dimmed. */
+.oo-obj {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  transition: opacity 0.8s ease;
+}
+.oo-ready .oo-obj {
+  opacity: 0.28;
+}
+.oo-ready .oo-obj.is-focus {
+  opacity: 1;
+}
+.oo-win {
+  position: relative;
+  border-radius: 0.95em;
+  background: linear-gradient(to bottom, #1d1d1c, #141413);
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 240, 232, 0.11),
+    0 1.8em 3.5em -1.4em rgba(0, 0, 0, 0.95);
+  color: var(--color-cream);
+  font-variant-numeric: tabular-nums;
+}
+.oo-bar {
+  display: flex;
+  align-items: center;
+  height: 2.3em;
+  padding: 0 0.95em;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.08);
+}
+.oo-bar b {
+  margin-left: 0.7em;
+  font-size: 0.68em;
+  font-weight: 500;
+  color: rgba(245, 240, 232, 0.62);
+  white-space: nowrap;
+}
+.oo-dots {
+  display: flex;
+  gap: 0.34em;
+}
+.oo-dots i {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: rgba(245, 240, 232, 0.17);
+}
+.oo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.32em 0.75em;
+  border-radius: 999px;
+  font-size: 0.6em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.oo-chip svg {
+  width: 1em;
+  height: 1em;
+}
+.oo-chip-gold {
+  color: #e6cf85;
+  background: rgba(201, 168, 76, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.5);
+}
+.oo-chip-green {
+  color: var(--oo-green);
+  background: rgba(52, 211, 153, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.4);
+}
+.oo-chip-amber {
+  color: var(--oo-amber);
+  background: rgba(242, 163, 58, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(242, 163, 58, 0.45);
+}
+.oo-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.6em;
+  padding: 0 1.1em;
+  border-radius: 0.65em;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.24);
+  font-size: 0.7em;
+  font-weight: 500;
+  color: rgba(245, 240, 232, 0.88);
+  white-space: nowrap;
+}
+/* A value before and after the approval, in the same place. */
+.oo-swap {
+  position: relative;
+  display: inline-block;
+}
+.oo-swap .oo-new {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: #e6cf85;
+}
+.oo-new {
+  opacity: 0;
+}
+.oo-old,
+.oo-new {
+  transition: opacity 0.3s ease;
+}
+.oo-r5 .oo-old {
+  opacity: 0;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok));
+}
+.oo-r5 .oo-new {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok) + 0.12s);
+}
+
+/* 1. The email. */
+.oo-mail {
+  width: 21em;
+  opacity: 0;
+  transform: translate3d(0, 1.2em, 0);
+  transition:
+    opacity 0.6s ease,
+    transform 0.8s var(--ease-out);
+}
+.oo-r1 .oo-mail {
+  opacity: 1;
+  transform: none;
+}
+.oo-mail-body {
+  padding: 1.05em 1.2em 1.3em;
+}
+.oo-mail-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.72em;
+  font-weight: 600;
+}
+.oo-mail-top em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 400;
+  color: rgba(245, 240, 232, 0.5);
+}
+.oo-unread {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+}
+.oo-mail-subj {
+  margin-top: 0.5em;
+  font-size: 1.2em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.oo-mail-from {
+  margin-top: 0.1em;
+  font-size: 0.68em;
+  color: rgba(245, 240, 232, 0.55);
+}
+.oo-mail-text {
+  margin-top: 0.9em;
+  font-size: 0.76em;
+  line-height: 1.5;
+  color: rgba(245, 240, 232, 0.8);
+}
+.oo-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 1.1em;
+  padding: 0.55em 0.8em 0.55em 0.6em;
+  border-radius: 0.6em;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.18);
+  font-size: 0.7em;
+}
+.oo-file i {
+  padding: 0.14em 0.4em;
+  border-radius: 0.3em;
+  background: #b8473f;
+  color: #fff;
+  font-size: 0.78em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.oo-file em {
+  font-style: normal;
+  color: rgba(245, 240, 232, 0.45);
+}
+/* The rest of the morning's inbox, waiting below the order. */
+.oo-inbox {
+  margin-top: 1.25em;
+  border-top: 1px solid rgba(245, 240, 232, 0.09);
+}
+.oo-inbox li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0.7em 0;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.06);
+  font-size: 0.66em;
+  line-height: 1.4;
+  color: rgba(245, 240, 232, 0.48);
+}
+.oo-inbox li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.oo-inbox b {
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.72);
+}
+.oo-inbox em {
+  font-style: normal;
+}
+.oo-inbox span {
+  grid-column: 1 / -1;
+}
+
+/* 2. The order on paper. It slides out of the email a little crooked and
+      straightens once VALOR reads it. */
+.oo-paper {
+  --oo-scan-end: 26.6em;
+  position: relative;
+  width: 19em;
+  padding: 1.15em 1.3em 1.05em;
+  border-radius: 0.5em;
+  background: linear-gradient(to bottom, #fbf7ef, #ece5d7);
+  color: #17150f;
+  box-shadow: 0 1.8em 3.5em -1.2em rgba(0, 0, 0, 0.92);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translate3d(-8em, 0.6em, 0) rotate(-9deg) scale(0.82);
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s var(--ease-out);
+}
+.oo-r1 .oo-paper {
+  opacity: 1;
+  transform: rotate(-2.6deg);
+  transition-delay: 0.45s;
+}
+.oo-r2 .oo-paper {
+  transform: none;
+  transition-delay: 0s;
+}
+.oo-paper-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.oo-logo {
+  width: 2.9em;
+  height: 1em;
+  border-radius: 0.2em;
+  background: #23211c;
+}
+.oo-paper-top p {
+  text-align: right;
+  font-size: 0.6em;
+  line-height: 1.4;
+}
+.oo-paper-top b {
+  display: block;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.oo-lbl {
+  margin-top: 0.9em;
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(23, 21, 15, 0.55);
+}
+.oo-cust {
+  margin-top: 0.25em;
+  font-size: 0.82em;
+  font-weight: 700;
+}
+.oo-addr {
+  display: block;
+  width: 8.5em;
+  height: 0.3em;
+  margin-top: 0.5em;
+  border-radius: 0.2em;
+  background: rgba(23, 21, 15, 0.14);
+}
+.oo-addr-2 {
+  width: 5.5em;
+  margin-top: 0.3em;
+}
+.oo-deliver {
+  margin-top: 0.6em;
+  font-size: 0.66em;
+}
+.oo-prow {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) 3.4em 4.2em;
+  align-items: center;
+  height: 1.6em;
+  border-bottom: 1px solid rgba(23, 21, 15, 0.1);
+  font-size: 0.7em;
+}
+.oo-prow > span:nth-child(n + 3) {
+  text-align: right;
+}
+.oo-prow > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oo-phead {
+  height: 1.7em;
+  margin-top: 0.7em;
+  border-bottom-color: rgba(23, 21, 15, 0.35);
+}
+.oo-phead span {
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(23, 21, 15, 0.55);
+}
+.oo-more {
+  display: none;
+  padding-top: 0.6em;
+  font-size: 0.62em;
+  color: rgba(23, 21, 15, 0.55);
+}
+.oo-pnet {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.7em;
+  font-size: 0.74em;
+  font-weight: 700;
+}
+/* What VALOR picks up: each value lights up as the beam passes it. */
+.oo-hl {
+  position: relative;
+  z-index: 0;
+  font-style: normal;
+}
+.oo-hl::before {
+  content: "";
+  position: absolute;
+  inset: -0.1em -0.34em;
+  z-index: -1;
+  border-radius: 0.3em;
+  background: rgba(216, 180, 78, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(150, 116, 32, 0.7);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.oo-r2 .oo-hl::before {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 0.52s + var(--r) * 0.085s);
+}
+.oo-scan {
+  position: absolute;
+  left: -0.5em;
+  right: -0.5em;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, transparent, #d9b95a 12%, #f6e3a8 50%, #d9b95a 88%, transparent);
+  box-shadow: 0 0 1em 0.1em rgba(201, 168, 76, 0.6);
+  opacity: 0;
+}
+.oo-r2 .oo-scan {
+  animation: oo-scan 1.55s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--oo-wait) + 0.25s) both;
+}
+@keyframes oo-scan {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4.4em, 0);
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--oo-scan-end), 0);
+  }
+}
+
+/* 3. The ERP. Empty until VALOR writes the order in, line by line. */
+.oo-erp {
+  width: 35em;
+}
+.oo-status {
+  position: relative;
+  display: flex;
+  margin-left: auto;
+}
+.oo-st-draft,
+.oo-st-ok {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.oo-st-ok {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.oo-r3 .oo-st-draft {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 1.3s);
+}
+.oo-r5 .oo-st-draft {
+  opacity: 0;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok));
+}
+.oo-r5 .oo-st-ok {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok) + 0.15s);
+}
+.oo-fields {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 0.7em;
+  padding: 0.85em 1em 0.25em;
+}
+.oo-field span {
+  display: block;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.5);
+}
+.oo-field b {
+  display: flex;
+  align-items: center;
+  height: 1.95em;
+  margin-top: 0.4em;
+  padding: 0 0.65em;
+  border-radius: 0.45em;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.1);
+  font-size: 0.7em;
+  font-weight: 500;
+}
+.oo-field b i {
+  font-style: normal;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.oo-r3 .oo-field b i {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 0.15s + var(--r) * 0.09s);
+}
+.oo-eline {
+  position: relative;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.06);
+}
+.oo-erow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.2em 5em minmax(0, 1fr) 4em 4.8em 6.2em 7.2em;
+  align-items: center;
+  height: 1.66em;
+  padding: 0 1.43em;
+  font-size: 0.7em;
+  opacity: 0;
+  transform: translate3d(0, 0.4em, 0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease-out);
+}
+.oo-erow > span:nth-child(n + 4) {
+  text-align: right;
+}
+.oo-erow > span:first-child {
+  color: rgba(245, 240, 232, 0.4);
+}
+.oo-erow > span:nth-child(3) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oo-erow.oo-ehead {
+  height: 1.9em;
+  margin-top: 0.5em;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.13);
+  opacity: 1;
+  transform: none;
+}
+.oo-ehead span {
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.5) !important;
+}
+.oo-r3 .oo-eline .oo-erow {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--oo-wait) + 0.3s + var(--r) * 0.06s);
+}
+.oo-more-erp {
+  padding: 0.6em 1.6em 0;
+  color: rgba(245, 240, 232, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.oo-r3 .oo-more-erp {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 0.9s);
+}
+.oo-enet {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.75em 1em 0.85em;
+  font-size: 0.66em;
+  color: rgba(245, 240, 232, 0.5);
+}
+.oo-enet b {
+  margin: 0 0.3em 0 0.6em;
+  font-size: 1.4em;
+  font-weight: 600;
+  color: var(--color-cream);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.oo-r3 .oo-enet b {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 1.25s);
+}
+/* The check: a tick per line that matches the price list, and one that does not. */
+.oo-chk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.oo-ok {
+  display: inline-flex;
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--oo-green);
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s var(--ease-out);
+}
+.oo-ok svg {
+  width: 100%;
+  height: 100%;
+}
+.oo-r4 .oo-ok {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--oo-wait) + 0.2s + var(--r) * 0.05s);
+}
+/* Line 7 gets its tick only once a person has decided. */
+.oo-ok.oo-ok-late {
+  position: absolute;
+  right: 0;
+}
+.oo-r4 .oo-ok.oo-ok-late {
+  opacity: 0;
+  transform: scale(0.3);
+  transition-delay: 0s;
+}
+.oo-r5 .oo-ok.oo-ok-late {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok) + 0.3s);
+}
+.oo-diff {
+  font-size: 0.92em;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--oo-amber);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.oo-diff u {
+  text-decoration: none;
+}
+.oo-r4 .oo-diff {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 0.6s);
+}
+.oo-r5 .oo-diff {
+  opacity: 0;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok));
+}
+.oo-flag {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(242, 163, 58, 0.22), rgba(242, 163, 58, 0.1));
+  box-shadow: inset 2px 0 0 var(--oo-amber);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.oo-r4 .oo-flag {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 0.55s);
+}
+.oo-r5 .oo-flag {
+  opacity: 0;
+  transition-delay: calc(var(--oo-wait) + var(--oo-ok) + 0.1s);
+}
+
+/* 4. The decision. Amber until a person approves, then green. */
+.oo-card {
+  /* Where the cursor's tip lands: on "use the list price", then on "approve". */
+  --oo-ux: 13.2em;
+  --oo-uy: 10.7em;
+  --oo-ax: 12.1em;
+  --oo-ay: 15.1em;
+  width: 21.5em;
+  padding: 1.25em 1.35em 1.35em;
+  opacity: 0;
+  transform: translate3d(2.2em, 0, 0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--ease-out);
+}
+.oo-r4 .oo-card {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--oo-wait) + 0.8s);
+}
+.oo-card-top {
+  position: relative;
+  height: 1.1em;
+  font-size: 0.58em;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.oo-card-top span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  white-space: nowrap;
+}
+.oo-card-top .oo-old {
+  color: var(--oo-amber);
+}
+.oo-card-top .oo-new {
+  color: var(--oo-green);
+}
+.oo-dot {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.oo-card-h {
+  margin-top: 0.55em;
+  font-size: 1.22em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.oo-card-li {
+  position: relative;
+  display: flex;
+  gap: 0.65em;
+  margin-top: 0.85em;
+  font-size: 0.74em;
+  line-height: 1.35;
+}
+.oo-ic {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: 0.92em;
+  font-style: normal;
+  font-weight: 700;
+}
+.oo-ic svg {
+  width: 0.72em;
+  height: 0.72em;
+}
+.oo-ic-ok {
+  color: var(--oo-green);
+}
+.oo-ic-warn {
+  color: var(--oo-amber);
+}
+.oo-card-l7 {
+  display: block;
+  height: 4.2em;
+}
+.oo-card-l7 > p {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 0.65em;
+}
+.oo-card-l7 b {
+  display: block;
+  font-weight: 600;
+}
+.oo-card-l7 small {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.94em;
+  color: rgba(245, 240, 232, 0.62);
+}
+.oo-choice {
+  display: flex;
+  gap: 0.6em;
+  margin-top: 0.3em;
+  padding-left: 1.45em;
+}
+/* Same width in every language, so the cursor finds the second button. */
+.oo-choice .oo-btn {
+  width: 9.2em;
+  padding: 0;
+}
+.oo-btn-use::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(201, 168, 76, 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--color-gold-light);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.oo-r5 .oo-btn-use::after {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + var(--oo-use));
+}
+.oo-approve {
+  position: relative;
+  margin-top: 1.1em;
+  padding-top: 1.1em;
+  border-top: 1px solid rgba(245, 240, 232, 0.1);
+}
+.oo-approve span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  height: 3em;
+  border-radius: 0.7em;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.oo-approve .oo-old {
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.38);
+  opacity: 1;
+}
+.oo-approve .oo-new {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--oo-green);
+  color: #04130c;
+}
+.oo-approve svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* The person: a cursor that picks the list price, then approves. */
+.oo-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 1.3em;
+  height: 1.3em;
+  opacity: 0;
+}
+.oo-r5 .oo-cursor {
+  animation: oo-cursor 3s calc(var(--oo-wait) + 0.1s) both;
+}
+@keyframes oo-cursor {
+  0% {
+    opacity: 0;
+    transform: translate3d(19em, 17em, 0);
+  }
+  10% {
+    opacity: 1;
+  }
+  33% {
+    transform: translate3d(var(--oo-ux), var(--oo-uy), 0);
+    animation-timing-function: ease-in;
+  }
+  36.5% {
+    transform: translate3d(var(--oo-ux), var(--oo-uy), 0) scale(0.8);
+    animation-timing-function: ease-out;
+  }
+  41% {
+    transform: translate3d(var(--oo-ux), var(--oo-uy), 0);
+  }
+  62% {
+    transform: translate3d(var(--oo-ax), var(--oo-ay), 0);
+    animation-timing-function: ease-in;
+  }
+  65.5% {
+    transform: translate3d(var(--oo-ax), var(--oo-ay), 0) scale(0.8);
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: translate3d(var(--oo-ax), var(--oo-ay), 0);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--oo-ax) + 1.5em), calc(var(--oo-ay) + 2em), 0);
+  }
+}
+
+/* 5. What the approval sets off: prepared, and waiting for the team. */
+.oo-outs {
+  display: grid;
+  gap: 0.8em;
+  width: 22em;
+}
+.oo-out {
+  padding: 0.95em 1.1em 1.05em;
+  opacity: 0;
+  transform: translate3d(-1.8em, 0, 0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--ease-out);
+}
+.oo-r6 .oo-out {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--oo-wait) + 0.5s + var(--r) * 0.24s);
+}
+.oo-out-k {
+  font-size: 0.54em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.5);
+}
+.oo-out-h {
+  margin-top: 0.5em;
+  font-size: 0.94em;
+  font-weight: 600;
+}
+.oo-out-s {
+  margin-top: 0.1em;
+  font-size: 0.68em;
+  color: rgba(245, 240, 232, 0.6);
+}
+.oo-out > .oo-chip {
+  position: absolute;
+  right: 1.75em;
+  top: 1.45em;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.oo-r6 .oo-out > .oo-chip {
+  opacity: 1;
+  transition-delay: calc(var(--oo-wait) + 1s + var(--r) * 0.24s);
+}
+.oo-reply-text {
+  margin-top: 1.5em;
+  font-size: 0.74em;
+  line-height: 1.5;
+  color: rgba(245, 240, 232, 0.86);
+}
+.oo-send {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.9em;
+}
+
+/* Under the picture: one sentence per step, as in the film, and where we are. */
+.oo-foot {
+  position: relative;
+  flex: none;
+  padding: 1rem 1.25rem 1.25rem;
+  text-align: center;
+}
+.oo-caps {
+  position: relative;
+  height: 3.5rem;
+}
+.oo-cap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--color-cream);
+  opacity: 0;
+  transform: translate3d(0, 0.6rem, 0);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s var(--ease-out);
+}
+.oo-cap.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.2s;
+}
+.oo-ticks {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+.oo-tick {
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(245, 240, 232, 0.18);
+  transition: background-color 0.4s ease;
+}
+.oo-tick.is-done {
+  background: rgba(245, 240, 232, 0.5);
+}
+.oo-tick.is-on {
+  background: var(--color-gold-light);
+}
+.oo-example {
+  margin-top: 0.7rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: rgba(245, 240, 232, 0.4);
+}
+@media (min-width: 640px) {
+  .oo-foot {
+    padding: 0.75rem 2rem 1.5rem;
+  }
+  .oo-caps {
+    height: 2.6rem;
+  }
+  .oo-cap {
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+  }
+  .oo-ticks {
+    margin-top: 0.9rem;
+  }
+  .oo-example {
+    position: absolute;
+    right: 2rem;
+    bottom: 1.6rem;
+    margin: 0;
+  }
+}
+
+/* Phones: one window at a time, the long lists cut to the first lines, and
+   the ERP without its two narrowest columns. */
+@media (max-width: 639px) {
+  .oo-rest {
+    display: none;
+  }
+  .oo-more {
+    display: block;
+  }
+  .oo-paper {
+    --oo-scan-end: 18.6em;
+  }
+  .oo-erp,
+  .oo-card,
+  .oo-outs {
+    width: 21em;
+  }
+  .oo-fields {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .oo-field:nth-child(2),
+  .oo-field:nth-child(3) {
+    display: none;
+  }
+  .oo-erow {
+    grid-template-columns: minmax(0, 1fr) 3.6em 4.6em 5.9em 4.6em;
+    padding: 0 1.2em;
+  }
+  .oo-erow > span:nth-child(1),
+  .oo-erow > span:nth-child(2),
+  .oo-diff u,
+  .oo-bar b span {
+    display: none;
+  }
+}
+/* One window at a time: the mark is smaller and stays clear of the screen edge. */
+@media (max-width: 1023px) {
+  .oo-head {
+    width: 1.9em;
+    height: 1.9em;
+    margin: -0.95em 0 0 -1.35em;
+  }
+}
