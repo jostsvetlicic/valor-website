@@ -46,7 +46,7 @@ const copy: Dict<{
     rows: [
       {
         name: "Naročila",
-        today: "Ročno vtipkana v ERP, vrstico za vrstico, iz e-pošte in PDF.",
+        today: "Iz e-pošte in PDF ročno vtipkana v ERP, vrstico za vrstico.",
         valor: "Prebrana in vnesena kot osnutek naročila v vaš ERP.",
       },
       {
@@ -93,19 +93,19 @@ export default function TodayWith({ locale = "en" }: { locale?: Locale }) {
           {/* Column names. Each row repeats them for screen readers and phones. */}
           <div aria-hidden="true" className={`relative hidden md:grid ${COLS}`}>
             <span />
-            <span className={`${colLabel} px-8 pb-6 pt-8 text-cream/55`}>{t.today}</span>
-            <span className={`${colLabel} px-8 pb-6 pt-8 text-gold`}>{t.valor}</span>
+            <span className={`${colLabel} px-5 pb-6 pt-8 lg:px-8 text-cream/55`}>{t.today}</span>
+            <span className={`${colLabel} px-5 pb-6 pt-8 lg:px-8 text-gold`}>{t.valor}</span>
           </div>
 
           <RevealGroup as="ul" stagger={0.09} className="relative">
             {t.rows.map((r) => (
               <RevealItem as="li" key={r.name} className={`grid gap-y-4 border-t border-cream/[0.12] py-8 md:gap-y-0 md:py-10 ${COLS}`}>
                 <h3 className="font-display text-2xl font-semibold leading-tight text-cream md:text-[1.75rem]">{r.name}</h3>
-                <p className="text-[1.0625rem] leading-relaxed text-cream/60 md:px-8 md:text-lg md:leading-relaxed">
+                <p className="text-[1.0625rem] leading-relaxed text-cream/60 md:px-5 md:text-lg md:leading-relaxed lg:px-8">
                   <span className={`${colLabel} mb-1.5 block text-cream/55 md:sr-only`}>{t.today}</span>
                   {r.today}
                 </p>
-                <p className="rounded-2xl bg-cream/[0.04] p-4 text-[1.0625rem] leading-relaxed text-cream ring-1 ring-inset ring-gold/30 md:rounded-none md:bg-transparent md:px-8 md:py-0 md:text-lg md:leading-relaxed md:ring-0">
+                <p className="rounded-2xl bg-cream/[0.04] p-4 text-[1.0625rem] leading-relaxed text-cream ring-1 ring-inset ring-gold/30 md:rounded-none md:bg-transparent md:px-5 md:py-0 md:text-lg md:leading-relaxed md:ring-0 lg:px-8">
                   <span className={`${colLabel} mb-1.5 block text-gold md:sr-only`}>{t.valor}</span>
                   <span className="flex gap-3">
                     <span

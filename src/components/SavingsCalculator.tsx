@@ -206,7 +206,7 @@ export default function SavingsCalculator({ locale = "en", id = "calculator" }: 
           </div>
 
           {/* The visitor's three numbers */}
-          <div className="mt-12 grid gap-x-12 gap-y-9 border-t border-cream/[0.12] pt-10 md:mt-14 md:grid-cols-3 md:pt-12">
+          <div className="mx-auto mt-12 grid max-w-xl gap-x-12 gap-y-9 border-t border-cream/[0.12] pt-10 md:mt-14 md:pt-12 lg:max-w-none lg:grid-cols-3">
             <Field label={t.fields.docs} help={t.fields.docsHelp} value={docs} min={1} max={500} step={1} onChange={setDocs} />
             <Field label={t.fields.minutes} value={minutes} min={0.5} max={60} step={0.5} onChange={setMinutes} />
             <Field label={t.fields.rate} unit="€" value={rate} min={5} max={150} step={1} onChange={setRate} />
