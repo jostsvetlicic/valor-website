@@ -9,6 +9,9 @@ import { IconBoat, IconBuilding, IconCog } from "@/components/Icons";
 import CtaBand from "@/components/CtaBand";
 import { RevealGroup, RevealItem } from "@/components/Reveal";
 import IndustryDetail from "@/components/industries/IndustryDetail";
+import OneOrder from "@/components/home/OneOrder";
+import OneShipment from "@/components/story/OneShipment";
+import OneSchedule from "@/components/story/OneSchedule";
 import { brand } from "@/config/brand";
 import { getIndustry, industries } from "@/content/industries";
 import { href, type Dict, type Locale } from "@/i18n";
@@ -154,16 +157,26 @@ export function industryMetadata(slug: string, locale: Locale): Metadata {
   });
 }
 
+/** Each industry's own document, followed step by step (the same pattern as the order on the homepage). */
+function industryStory(slug: string, locale: Locale) {
+  if (slug === "wholesale-distribution") return <OneOrder locale={locale} id="story" />;
+  if (slug === "freight-forwarding-customs") return <OneShipment locale={locale} />;
+  if (slug === "manufacturing-suppliers") return <OneSchedule locale={locale} />;
+  return null;
+}
+
 export function IndustryView({ slug, locale }: { slug: string; locale: Locale }) {
   const industry = getIndustry(slug);
   if (!industry) notFound();
   const c = industry.copy[locale];
   return (
     <>
+      {/* The problem in one line, what we build for it, and the papers it covers. */}
       <PageHero
         eyebrow={c.name}
         title={c.tagline}
-        aside={<HeroSequence eyebrow={locale === "sl" ? "Kaj avtomatiziramo" : "What we automate"} items={c.whatWeDo.slice(0, 5)} mode="checks" />}
+        intro={c.flagship}
+        aside={<HeroSequence eyebrow={locale === "sl" ? "Dokumenti, ki jih obdelamo" : "Documents we handle"} items={c.documents} mode="docs" />}
         crumbs={{
           locale,
           items: [
@@ -180,7 +193,7 @@ export function IndustryView({ slug, locale }: { slug: string; locale: Locale })
           serviceType: locale === "sl" ? "Avtomatizacija dokumentov z AI" : "AI document automation",
         })}
       />
-      <IndustryDetail industry={c} locale={locale} />
+      <IndustryDetail industry={c} locale={locale} story={industryStory(slug, locale)} />
     </>
   );
 }

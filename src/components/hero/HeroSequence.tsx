@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { IconDocument } from "@/components/Icons";
 
 /**
  * Hero card: a short list (steps or promises) that lights up item by item in
@@ -12,8 +13,8 @@ export default function HeroSequence({
 }: {
   eyebrow: string;
   items: string[];
-  /** "steps" shows numbers, "checks" shows tick marks. */
-  mode?: "steps" | "checks";
+  /** "steps" shows numbers, "checks" shows tick marks, "docs" shows a document. */
+  mode?: "steps" | "checks" | "docs";
 }) {
   const list = items.slice(0, 6);
   const step = 1.1;
@@ -41,6 +42,8 @@ export default function HeroSequence({
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m3.5 8.5 3 3 6-7" />
                 </svg>
+              ) : mode === "docs" ? (
+                <IconDocument className="h-4 w-4" />
               ) : (
                 String(i + 1).padStart(2, "0")
               )}

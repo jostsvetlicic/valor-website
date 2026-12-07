@@ -24,15 +24,15 @@ const AUTO_SECONDS = [3, 3.4, 3.2, 3.6, 5, 4.6];
 const MIN_PIN_HEIGHT = 560;
 
 /**
- * Drives the "one order" story (see OneOrder and the "one order" block in
- * globals.css). While the stage is pinned, the scroll position picks one of
+ * Drives a scroll story (see StoryFrame, the stories built on it, and the
+ * "one order" block in globals.css). While the stage is pinned, the scroll position picks one of
  * six steps; the script writes the step, which windows are in focus, where
  * the camera stands and how far the gold line has come. Everything that
  * moves is a CSS transition keyed to those values, so nothing is animated
  * frame by frame here. Steps play forwards and backwards, and again on each
  * visit to the section.
  */
-export default function OneOrderScroll({ children }: { children: ReactNode }) {
+export default function OneOrderScroll({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -179,7 +179,7 @@ export default function OneOrderScroll({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} className="oo oo-r1" data-step="1">
+    <div ref={ref} className={className ? `oo oo-r1 ${className}` : "oo oo-r1"} data-step="1">
       {children}
     </div>
   );
