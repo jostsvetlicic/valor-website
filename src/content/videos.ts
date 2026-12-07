@@ -4,6 +4,8 @@
  * on Wistia and on Matteo's YouTube channel; posters are copies in
  * /public/video so nothing loads from those services until someone presses
  * play. Summaries follow what is said in each video (Wistia transcripts).
+ * The Wistia ids are the ones that page embeds (checked 7 December 2026,
+ * when it had moved to re-uploaded copies of the same five videos).
  *
  * The two case studies are Matteo's projects ("the AI app we built him" on
  * his channel). They are always shown credited to him, never as VALOR's own
@@ -30,7 +32,7 @@ export const videoPartner = {
 /** "Watch this before the call": Matteo introduces himself and the call (5:53). */
 export const preCallVideo: Video = {
   provider: "wistia",
-  id: "9t53wknbrv",
+  id: "itek4xrlfh",
   duration: "5:53",
   poster: "/video/precall-welcome.jpg",
   title: {
@@ -43,7 +45,7 @@ export const preCallVideo: Video = {
 export const quickAnswers: (Video & { answer: Dict })[] = [
   {
     provider: "wistia",
-    id: "5ggtut7899",
+    id: "ymriep2uiy",
     duration: "0:34",
     poster: "/video/qa-whatsapp.jpg",
     title: { en: "WhatsApp works. Why change?", sl: "WhatsApp deluje. Zakaj spreminjati?" },
@@ -54,7 +56,7 @@ export const quickAnswers: (Video & { answer: Dict })[] = [
   },
   {
     provider: "wistia",
-    id: "pehfgmud4u",
+    id: "q1oyiqmwee",
     duration: "0:14",
     poster: "/video/qa-pms.jpg",
     title: {
@@ -68,7 +70,7 @@ export const quickAnswers: (Video & { answer: Dict })[] = [
   },
   {
     provider: "wistia",
-    id: "ypqnq88ksy",
+    id: "hovmdqrbel",
     duration: "0:27",
     poster: "/video/qa-cost.jpg",
     title: { en: "How much does it cost?", sl: "Koliko stane?" },
@@ -79,7 +81,7 @@ export const quickAnswers: (Video & { answer: Dict })[] = [
   },
   {
     provider: "wistia",
-    id: "vy7y53pwia",
+    id: "iv6uzhhn37",
     duration: "0:23",
     poster: "/video/qa-custom.jpg",
     title: { en: "Why custom and not off-the-shelf?", sl: "Zakaj po meri in ne že narejeno orodje?" },

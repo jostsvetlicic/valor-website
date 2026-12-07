@@ -31,10 +31,10 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
         aside={<HeroSequence eyebrow={locale === "sl" ? "En dokument, od začetka do konca" : "One document, start to finish"} items={t.steps.map((s) => s.title)} />}
       />
 
-      {/* The six steps, scroll-driven */}
-      <section className="surface-base border-t border-cream/[0.06] py-20 md:py-28">
+      {/* The six steps, one under another */}
+      <section className="surface-base border-t border-cream/[0.06] pb-20 pt-16 md:pb-28 md:pt-20">
         <Container>
-          <HowItWorksSteps steps={t.steps} stepLabel={t.stepLabel} />
+          <HowItWorksSteps steps={t.steps} />
         </Container>
       </section>
 

@@ -52,9 +52,10 @@ export default function StoryFrame({
 }) {
   const l = labels[locale];
   return (
-    <Section id={id} tone="void" className="pt-24 md:pt-32">
+    <Section id={id} tone="void" className="oo-section pt-24 md:pt-32">
       <Container>
-        <Reveal className="text-center">
+        {/* Above the stage, which starts behind the heading (see the story lift in globals.css). */}
+        <Reveal className="relative z-[1] text-center">
           <h2 className="font-display t-statement text-cream">{copy.title}</h2>
           <p className="mx-auto mt-5 max-w-[38rem] text-lg leading-relaxed text-cream/65 md:mt-6 md:text-xl md:leading-relaxed">{copy.intro}</p>
         </Reveal>

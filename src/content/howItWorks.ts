@@ -8,7 +8,7 @@ import type { Dict } from "@/i18n";
 export type HowStep = {
   title: string;
   text: string;
-  /** Short lines shown in the step's visual. */
+  /** Three short facts shown beside the step. */
   detail: string[];
 };
 
@@ -18,7 +18,6 @@ export const howItWorks: Dict<{
   eyebrow: string;
   title: [string, string];
   intro: string;
-  stepLabel: string;
   steps: HowStep[];
   needTitle: string;
   need: string[];
@@ -37,7 +36,6 @@ export const howItWorks: Dict<{
     eyebrow: "How it works",
     title: ["From inbox to ERP,", "step by step."],
     intro: "What happens to one order, invoice or delivery note once a VALOR agent is in place. Scroll through the six steps.",
-    stepLabel: "Step",
     steps: [
       {
         title: "Connect",
@@ -95,7 +93,6 @@ export const howItWorks: Dict<{
     eyebrow: "Kako deluje",
     title: ["Od nabiralnika do ERP,", "korak za korakom."],
     intro: "Kaj se zgodi z enim naročilom, računom ali dobavnico, ko deluje agent VALOR. Pomaknite se skozi šest korakov.",
-    stepLabel: "Korak",
     steps: [
       {
         title: "Povezava",

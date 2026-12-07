@@ -10,7 +10,6 @@ const chapters: { id: string; label: Dict }[] = [
   { id: "who-we-help", label: { en: "Who we help", sl: "Komu pomagamo" } },
   { id: "calculator", label: { en: "Your cost today", sl: "Vaš strošek danes" } },
   { id: "reach", label: { en: "Where we work", sl: "Kje delamo" } },
-  { id: "team", label: { en: "Team", sl: "Ekipa" } },
   { id: "answers", label: { en: "Questions", sl: "Vprašanja" } },
   { id: "book", label: { en: "Start", sl: "Začetek" } },
 ];

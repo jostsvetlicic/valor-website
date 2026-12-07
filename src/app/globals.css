@@ -1627,6 +1627,73 @@ html[data-navigated] .enter-settle-nav {
 .oo-auto .oo-view {
   font-size: min(20px, calc(100vw / 38), calc(20.75rem / 29));
 }
+/* The heading above a story sits close to the picture. The windows stand in
+   the middle of the full-screen stage, which would leave a tall empty band
+   between the heading and the first windows; so the stage starts higher, by
+   that band less --oo-gap, and the heading lies over its empty top. Once the
+   stage pins, the heading scrolls away and the windows stay where they are.
+   --oo-tall is the taller of a story's first two windows, in board units
+   (--oo-em, the same size .oo-view uses); --oo-foot is the caption block.
+   --oo-rise is how far the stage may start above its natural place: no
+   further than the heading block and the section's top padding are tall,
+   unless the section cuts off what rises above it (.oo-section, below). */
+@supports (height: 1svh) {
+  .oo {
+    --oo-em: min(19px, calc(100vw / 24.5), calc((100svh - 13.5rem) / 23.5));
+    --oo-foot: 8.5rem;
+    --oo-tall: 23.4;
+    --oo-gap: 2.25rem;
+    --oo-rise: 14rem;
+    margin-top: clamp(
+      calc(-1 * var(--oo-rise)),
+      calc(var(--oo-gap) - (100svh + 4.5rem - var(--oo-foot) - var(--oo-tall) * var(--oo-em)) / 2),
+      3rem
+    );
+  }
+  /* On very tall screens the windows stand far down the stage, so the stage
+     has to start above the section itself. The section cuts that part off
+     (it holds nothing but the faint dot grid), so it never lies over the
+     section before. `clip` keeps the stage's sticky pin working. */
+  @supports (overflow: clip) {
+    .surface-void.oo-section {
+      overflow-y: clip !important;
+    }
+    .oo-section .oo {
+      --oo-rise: 64rem;
+    }
+  }
+  .oo-view {
+    font-size: var(--oo-em);
+  }
+  .oo-ship {
+    --oo-tall: 27;
+  }
+  @media (min-width: 640px) {
+    .oo {
+      --oo-em: min(20px, calc(100vw / 38), calc((100svh - 11.25rem) / 29));
+      --oo-foot: 5.875rem;
+      --oo-tall: 27.8;
+      --oo-gap: 3.25rem;
+    }
+    .oo-ship {
+      --oo-tall: 26.4;
+    }
+    .oo-sched {
+      --oo-tall: 23.4;
+    }
+  }
+  @media (min-width: 1024px) {
+    .oo {
+      --oo-em: min(24px, calc(100vw / 68), calc((100svh - 11.25rem) / 29));
+    }
+  }
+  /* Too short to pin (see .oo-auto): the stage is a plain block under the heading. */
+  @media (max-height: 559px) {
+    .oo {
+      margin-top: 2.5rem;
+    }
+  }
+}
 /* Wide screens: the windows next to the framed pair fade out towards the
    screen edges. The widest pair is 61.5em, so the fade never reaches it. */
 @media (min-width: 1024px) {

@@ -19,8 +19,6 @@ const GlobeSection = dynamic(() => import("@/components/home/GlobeSection"));
 const CaseStudies = dynamic(() => import("@/components/home/CaseStudies"));
 const References = dynamic(() => import("@/components/home/References"));
 const QuickAnswers = dynamic(() => import("@/components/home/QuickAnswers"));
-const PartnerCases = dynamic(() => import("@/components/home/PartnerCases"));
-const Team = dynamic(() => import("@/components/home/Team"));
 const Faq = dynamic(() => import("@/components/home/Faq"));
 const ClosingCta = dynamic(() => import("@/components/home/ClosingCta"));
 
@@ -33,7 +31,9 @@ export function homeMetadata(locale: Locale): Metadata {
 export function HomeView({ locale }: { locale: Locale }) {
   // The page reads as one story (see ChapterNav for its chapters), one idea
   // per section: what we do, one order followed from start to finish, who it
-  // fits, what it costs today, proof, people, questions, booking.
+  // fits, what it costs today, where we work, questions, booking.
+  // Final structure, decided with the owner on 7 Dec 2026: the team lives on
+  // /about only, and the build partner's case studies on /call-confirmed only.
   return (
     <>
       <ChapterNav locale={locale} />
@@ -67,17 +67,12 @@ export function HomeView({ locale }: { locale: Locale }) {
         <HomeVideo id="demo" label={locale === "sl" ? "Poglejte v praksi" : "See it in action"} video={demoVideo} />
       )}
 
-      {/* Proof: globe + verified numbers, then measured case studies
-          (hidden until one is verified) and references (off until
-          FEATURES.references is on). */}
+      {/* Proof: the planet with the stars and verified numbers, then measured
+          case studies (hidden until one is verified) and references (off
+          until FEATURES.references is on). */}
       <GlobeSection locale={locale} />
       <CaseStudies locale={locale} />
-      {/* Matteo Caruso's case studies, credited to him. */}
-      <PartnerCases locale={locale} />
       <References />
-
-      {/* Team */}
-      <Team locale={locale} plain />
 
       {/* Questions: four short video answers from the pre-call set with
           Matteo, then the written FAQ. */}
