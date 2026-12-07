@@ -10,7 +10,9 @@ import type { Crumb } from "@/lib/seo";
  * drifting gold dot field, gold light from above, and the text entering in
  * steps. Pages can add an `aside` (a card about that page: the founder on
  * About, who you will talk to on Contact), shown on the right on desktop and
- * under the text on phones.
+ * under the text on phones. `split` sets the intro next to the heading
+ * instead of under it, and `children` are shown under both, across the full
+ * width (the industry cards on /industries).
  */
 export default function PageHero({
   eyebrow,
@@ -18,6 +20,8 @@ export default function PageHero({
   intro,
   crumbs,
   aside,
+  split,
+  children,
 }: {
   eyebrow: string;
   title: React.ReactNode;
@@ -25,9 +29,29 @@ export default function PageHero({
   /** Breadcrumb trail after "Home"; the last item is this page. */
   crumbs?: { locale: Locale; items: Crumb[] };
   aside?: React.ReactNode;
+  /** Heading on the left, intro on the right (wide screens). */
+  split?: boolean;
+  /** Shown under the text, across the full width. */
+  children?: React.ReactNode;
 }) {
+  const heading = (
+    <h1
+      className={`enter-settle-nav font-display t-page text-cream text-balance ${split ? "lg:col-span-7" : "mt-6 max-w-4xl"}`}
+      style={{ "--enter-delay": "60ms" } as React.CSSProperties}
+    >
+      {title}
+    </h1>
+  );
+  const lead = intro && (
+    <p
+      className={`enter-settle-nav text-lg leading-relaxed text-grey md:text-xl ${split ? "lg:col-span-5 lg:pb-1.5" : "mt-7 max-w-2xl"}`}
+      style={{ "--enter-delay": "120ms" } as React.CSSProperties}
+    >
+      {intro}
+    </p>
+  );
   return (
-    <section className="surface-warm relative isolate overflow-hidden pt-36 pb-16 md:pt-44 md:pb-24">
+    <section className={`surface-warm relative isolate overflow-hidden pt-36 md:pt-44 ${children ? "pb-8 md:pb-12" : "pb-16 md:pb-24"}`}>
       <HeroParticles />
       <div className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[34rem] w-[60rem] max-w-[160vw] -translate-x-1/2 bg-radial-gold opacity-80" />
       {/* Soft fade at the bottom so the dot field melts into the next section. */}
@@ -45,19 +69,16 @@ export default function PageHero({
                 <span className="eyebrow">{eyebrow}</span>
               </div>
             </div>
-            <h1
-              className="enter-settle-nav mt-6 max-w-4xl font-display t-page text-cream text-balance"
-              style={{ "--enter-delay": "60ms" } as React.CSSProperties}
-            >
-              {title}
-            </h1>
-            {intro && (
-              <p
-                className="enter-settle-nav mt-7 max-w-2xl text-lg leading-relaxed text-grey md:text-xl"
-                style={{ "--enter-delay": "120ms" } as React.CSSProperties}
-              >
-                {intro}
-              </p>
+            {split ? (
+              <div className="mt-6 grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-12">
+                {heading}
+                {lead}
+              </div>
+            ) : (
+              <>
+                {heading}
+                {lead}
+              </>
             )}
           </div>
           {aside && (
@@ -69,6 +90,7 @@ export default function PageHero({
             </div>
           )}
         </div>
+        {children && <div className="mt-12 md:mt-16">{children}</div>}
       </Container>
     </section>
   );

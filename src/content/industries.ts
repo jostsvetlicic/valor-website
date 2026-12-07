@@ -18,11 +18,24 @@ export type IndustryCopy = {
   flagship?: string;
 };
 
-export type Industry = { slug: string; copy: Dict<IndustryCopy> };
+export type Industry = {
+  slug: string;
+  /**
+   * "What changes" on the industry page: each outcome next to the pain it
+   * answers, as [index in pains, index in outcomes].
+   */
+  pairs: [number, number][];
+  copy: Dict<IndustryCopy>;
+};
 
 export const industries: Industry[] = [
   {
     slug: "wholesale-distribution",
+    pairs: [
+      [0, 0],
+      [1, 1],
+      [2, 2],
+    ],
     copy: {
       en: {
         name: "Wholesale and distribution",
@@ -104,6 +117,11 @@ export const industries: Industry[] = [
   },
   {
     slug: "freight-forwarding-customs",
+    pairs: [
+      [2, 0],
+      [1, 1],
+      [3, 2],
+    ],
     copy: {
       en: {
         name: "Freight forwarding and customs",
@@ -185,6 +203,11 @@ export const industries: Industry[] = [
   },
   {
     slug: "manufacturing-suppliers",
+    pairs: [
+      [1, 0],
+      [2, 1],
+      [0, 2],
+    ],
     copy: {
       en: {
         name: "Metal, plastics and automotive suppliers",

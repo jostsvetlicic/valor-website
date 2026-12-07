@@ -56,6 +56,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
 
+  // "1" on localhost and on Vercel preview builds, empty on the live site.
+  // config/features reads it to show the owner content that still waits for
+  // a yes before it may be published (IS_PREVIEW).
+  env: {
+    NEXT_PUBLIC_PREVIEW: isDev || process.env.VERCEL_ENV === "preview" ? "1" : "",
+  },
+
   // Pin the workspace root so a stray lockfile elsewhere on the machine
   // doesn't confuse Turbopack's root inference.
   turbopack: {

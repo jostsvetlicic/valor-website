@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Container } from "@/components/Container";
 import PageHero from "@/components/PageHero";
-import HeroSequence from "@/components/hero/HeroSequence";
-import { processStepsByLocale } from "@/content/process";
+import ProcessLine from "@/components/process/ProcessLine";
+import { Section } from "@/components/Section";
 import CtaBand from "@/components/CtaBand";
 import { type Dict, type Locale } from "@/i18n";
 import { seoMetadata } from "@/lib/seo";
@@ -64,13 +64,18 @@ export function ProcessView({ locale }: { locale: Locale }) {
           </>
         }
         intro={t.intro}
-        aside={<HeroSequence eyebrow={locale === "sl" ? "Od prvega klica do delujočega sistema" : "From first call to a running system"} items={processStepsByLocale[locale].map((s) => s.title)} />}
-      />
-      <section className="surface-panel border-t border-cream/[0.06] py-20 md:py-28">
+        split
+      >
+        {/* The whole project on one line: each step as long as it roughly takes. */}
+        <ProcessLine locale={locale} />
+      </PageHero>
+
+      {/* The five steps in full, each with its picture, on the light sheet. */}
+      <Section tone="light" className="py-20 md:py-28">
         <Container>
           <ProcessTimeline locale={locale} />
         </Container>
-      </section>
+      </Section>
       <CtaBand title={t.ctaTitle} sub={t.ctaSub} cta={t.cta} />
     </>
   );

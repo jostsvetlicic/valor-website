@@ -3046,3 +3046,1872 @@ html[data-navigated] .enter-settle-nav {
     display: block;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  System pictures (components/system/InView, components/solutions/   */
+/*  systems, components/industries/pictures). A picture shows what a   */
+/*  system puts on a person's screen, in the look of the film and the  */
+/*  scroll stories: dark windows are the client's own tools, cream     */
+/*  paper is a document as it arrives, gold is VALOR, amber waits for  */
+/*  a person, green is checked or approved.                            */
+/*                                                                     */
+/*  A picture is sized in em of .sy-view, which follows the width of   */
+/*  its stage: two panes side by side on a wide stage, one above the   */
+/*  other on a narrow one. InView marks the stage data-on="1" when it  */
+/*  comes into view; the parts (.sy-a) then build up in order, each    */
+/*  after its own delay (--d, in seconds). Without JS the mark is      */
+/*  never set and the picture shows finished. Transform and opacity    */
+/*  only.                                                              */
+/* ------------------------------------------------------------------ */
+.sy-stage {
+  --sy-amber: #f2a33a;
+  --sy-green: #34d399;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: linear-gradient(to bottom, #151514, #0b0b0a);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.09);
+}
+@media (min-width: 768px) {
+  .sy-stage {
+    border-radius: 2rem;
+  }
+}
+/* The film's board: a faint dot grid that fades out towards the edges. */
+.sy-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(245, 240, 232, 0.07) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, black 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, black 25%, transparent 100%);
+}
+/* On the cream sheet the dark stage casts a soft shadow instead of a hairline. */
+.surface-light .sy-stage {
+  box-shadow: 0 2.5rem 5rem -2.5rem rgba(10, 10, 10, 0.65);
+}
+.sy-example {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(245, 240, 232, 0.42);
+}
+
+/* The picture. One em here is the picture's unit. */
+.sy-view {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.1em;
+  padding: 1.5em 1.1em 2.7em;
+  font-size: 15px;
+  font-size: clamp(12.5px, calc(100cqw / 24.5), 17px);
+  line-height: 1.35;
+  color: var(--color-cream);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sy-pane {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 31em;
+  margin-inline: auto;
+}
+/* A pane that stands on the board itself, without a window around it. */
+.sy-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+  text-align: center;
+}
+.sy-link {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 2px;
+  height: 1.9em;
+  background: linear-gradient(to bottom, rgba(201, 168, 76, 0.1), rgba(201, 168, 76, 0.9));
+}
+.sy-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0.55em;
+  height: 0.55em;
+  border-right: 2px solid var(--color-gold);
+  border-bottom: 2px solid var(--color-gold);
+  transform: translate(-50%, 0) rotate(45deg);
+}
+@container (min-width: 880px) {
+  .sy-view {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 2.5em 2.2em 3em;
+    font-size: clamp(13.5px, calc(100cqw / 65), 17.5px);
+  }
+  .sy-pane {
+    flex: 1 1 0;
+    max-width: 28em;
+    margin-inline: 0;
+  }
+  .sy-pane-narrow {
+    flex: 0.62 1 0;
+    max-width: 17em;
+  }
+  .sy-pane-wide {
+    flex: 1.25 1 0;
+    max-width: 34em;
+  }
+  .sy-link {
+    width: 3.4em;
+    height: 2px;
+    margin: 0 1.1em;
+    background: linear-gradient(to right, rgba(201, 168, 76, 0.1), rgba(201, 168, 76, 0.9));
+  }
+  .sy-link::after {
+    left: auto;
+    right: 0;
+    bottom: auto;
+    top: 50%;
+    transform: translate(0, -50%) rotate(-45deg);
+  }
+}
+
+/* The build-up. */
+@keyframes sy-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.8em, 0);
+  }
+}
+@keyframes sy-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes sy-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sy-step {
+  from {
+    opacity: 0.32;
+  }
+}
+[data-on="0"] .sy-a {
+  opacity: 0;
+}
+[data-on="1"] .sy-a {
+  animation: sy-in 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+[data-on="1"] .sy-a.sy-pop {
+  animation-name: sy-pop;
+  animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+/* Bars fill from their start. */
+.sy-meter i,
+.sy-bench i,
+.sy-track i {
+  transform-origin: left center;
+}
+[data-on="0"] .sy-meter i,
+[data-on="0"] .sy-bench i,
+[data-on="0"] .sy-track i,
+[data-on="0"] .sy-steps-fill {
+  transform: scaleX(0);
+}
+[data-on="1"] .sy-meter i,
+[data-on="1"] .sy-bench i,
+[data-on="1"] .sy-track i {
+  animation: sy-grow 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+/* The four steps under a picture light up as their part of it appears. */
+.sy-steps-fill {
+  transform-origin: left center;
+}
+[data-on="1"] .sy-steps-fill {
+  animation: sy-grow 2.7s linear both;
+  animation-delay: 0.15s;
+}
+[data-on="0"] .sy-step {
+  opacity: 0.32;
+}
+[data-on="1"] .sy-step {
+  animation: sy-step 0.5s ease both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+
+/* Shared pieces. */
+.sy-win {
+  position: relative;
+  border-radius: 0.95em;
+  background: linear-gradient(to bottom, #1d1d1c, #141413);
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 240, 232, 0.11),
+    0 1.8em 3.5em -1.4em rgba(0, 0, 0, 0.95);
+}
+.sy-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  height: 2.4em;
+  padding: 0 0.95em;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.08);
+}
+.sy-bar b {
+  overflow: hidden;
+  font-size: 0.7em;
+  font-weight: 500;
+  color: rgba(245, 240, 232, 0.62);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sy-dots {
+  display: flex;
+  flex: none;
+  gap: 0.34em;
+}
+.sy-dots i {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: rgba(245, 240, 232, 0.17);
+}
+.sy-body {
+  padding: 0.95em 1em 1.05em;
+}
+.sy-paper {
+  border-radius: 0.55em;
+  background: linear-gradient(to bottom, #fbf7ef, #ece5d7);
+  color: #17150f;
+  box-shadow: 0 1.2em 2.4em -1em rgba(0, 0, 0, 0.85);
+}
+.sy-k {
+  font-size: 0.62em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.52);
+}
+.sy-h {
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-cream);
+}
+.sy-t {
+  font-size: 0.8em;
+  color: rgba(245, 240, 232, 0.88);
+}
+.sy-s {
+  font-size: 0.68em;
+  color: rgba(245, 240, 232, 0.56);
+}
+.sy-ok {
+  color: var(--sy-green);
+}
+.sy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.32em 0.75em;
+  border-radius: 999px;
+  font-size: 0.64em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sy-chip svg {
+  width: 1em;
+  height: 1em;
+}
+.sy-gold {
+  color: #e6cf85;
+  background: rgba(201, 168, 76, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.5);
+}
+.sy-green {
+  color: var(--sy-green);
+  background: rgba(52, 211, 153, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.4);
+}
+.sy-amber {
+  color: var(--sy-amber);
+  background: rgba(242, 163, 58, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(242, 163, 58, 0.45);
+}
+.sy-mute {
+  color: rgba(245, 240, 232, 0.66);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.16);
+}
+.sy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+.sy-chips-c {
+  justify-content: center;
+}
+.sy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5em;
+  padding: 0 1.1em;
+  border-radius: 0.65em;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.24);
+  font-size: 0.7em;
+  font-weight: 500;
+  color: rgba(245, 240, 232, 0.9);
+  white-space: nowrap;
+}
+.sy-btn-amber {
+  color: var(--sy-amber);
+  background: rgba(242, 163, 58, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(242, 163, 58, 0.6);
+}
+.sy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 0.95em;
+}
+.sy-note {
+  margin-top: 0.7em;
+}
+.sy-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+.sy-top .sy-h,
+.sy-top .sy-s {
+  display: block;
+}
+.sy-top .sy-s {
+  margin-top: 0.2em;
+}
+/* A score as a ring: --v is the score out of 100, --c its colour. */
+.sy-ring {
+  --v: 0;
+  --c: var(--color-gold);
+  --hole: #191918;
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5em;
+  height: 3.5em;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--v) * 1%), rgba(245, 240, 232, 0.13) 0);
+}
+.sy-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0.32em;
+  border-radius: 50%;
+  background: var(--hole);
+}
+.sy-ring b {
+  position: relative;
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* 01. Sales Engine. */
+.sy-cos {
+  margin-top: 0.75em;
+}
+.sy-co {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.4em 1.7em;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.52em 0.65em;
+  border-radius: 0.6em;
+}
+.sy-co b {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sy-co small {
+  display: block;
+  font-size: 0.66em;
+  color: rgba(245, 240, 232, 0.5);
+}
+.sy-co > em {
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 600;
+  text-align: right;
+}
+.sy-co.is-pick {
+  background: rgba(201, 168, 76, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.55);
+}
+.sy-co.is-out > * {
+  opacity: 0.4;
+}
+.sy-meter {
+  display: block;
+  height: 0.36em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(245, 240, 232, 0.1);
+}
+.sy-meter i {
+  display: block;
+  width: calc(var(--v, 1) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-gold);
+}
+.sy-co.is-out .sy-meter i {
+  background: rgba(245, 240, 232, 0.55);
+}
+.sy-score {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+}
+.sy-score small {
+  font-size: 0.56em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.52);
+}
+.sy-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7em 1em;
+  margin-top: 0.9em;
+  padding-top: 0.9em;
+  border-top: 1px solid rgba(245, 240, 232, 0.08);
+}
+.sy-facts dd {
+  margin-top: 0.15em;
+}
+.sy-signal {
+  margin-top: 0.9em;
+  padding: 0.65em 0.8em;
+  border-radius: 0.6em;
+  background: rgba(201, 168, 76, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.32);
+}
+.sy-signal .sy-k {
+  color: #e6cf85;
+}
+.sy-signal .sy-t {
+  margin-top: 0.25em;
+}
+
+/* 02. Market Intelligence. */
+.sy-radar {
+  position: relative;
+  flex: none;
+  width: 16.5em;
+  height: 16.5em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 168, 76, 0.1), rgba(201, 168, 76, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.18);
+}
+.sy-radar-ring {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.1);
+}
+.sy-radar-r1 {
+  inset: 17%;
+}
+.sy-radar-r2 {
+  inset: 34%;
+}
+.sy-radar-x,
+.sy-radar-y {
+  position: absolute;
+  background: rgba(245, 240, 232, 0.07);
+}
+.sy-radar-x {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.sy-radar-y {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+.sy-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(201, 168, 76, 0) 0 70%, rgba(201, 168, 76, 0.4) 100%);
+  animation: sy-sweep 7s linear infinite;
+}
+@keyframes sy-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+[data-on="0"] .sy-sweep,
+[data-on="0"] .sy-blip i::after {
+  animation-play-state: paused;
+}
+.sy-dot {
+  position: absolute;
+  width: 0.34em;
+  height: 0.34em;
+  margin: -0.17em;
+  border-radius: 50%;
+  background: rgba(245, 240, 232, 0.3);
+}
+.sy-blip {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.sy-blip i {
+  position: absolute;
+  left: -0.36em;
+  top: -0.36em;
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: #e6cf85;
+  box-shadow: 0 0 0 0.26em rgba(201, 168, 76, 0.24);
+}
+.sy-blip i::after {
+  content: "";
+  position: absolute;
+  inset: -0.3em;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.75);
+  animation: sy-ping 2.6s ease-out infinite;
+}
+@keyframes sy-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+.sy-blip .sy-chip {
+  position: absolute;
+  left: 0.95em;
+  top: -0.85em;
+  background: #1c1810;
+}
+.sy-target {
+  padding: 0.7em 0.8em;
+  border-radius: 0.65em;
+  background: rgba(245, 240, 232, 0.035);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.08);
+}
+.sy-target + .sy-target {
+  margin-top: 0.5em;
+}
+.sy-target-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+.sy-target-top b {
+  font-weight: 600;
+  color: var(--color-cream);
+}
+.sy-when {
+  flex: none;
+  font-size: 0.64em;
+  font-weight: 600;
+  color: #e6cf85;
+  white-space: nowrap;
+}
+.sy-target .sy-s {
+  margin-top: 0.15em;
+}
+.sy-target .sy-chips {
+  margin-top: 0.55em;
+}
+
+/* 03. Company Brain. */
+.sy-doc {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.62em 0.65em;
+  border-radius: 0.6em;
+}
+.sy-doc + .sy-doc {
+  margin-top: 0.25em;
+}
+.sy-sheet {
+  position: relative;
+  flex: none;
+  width: 1.05em;
+  height: 1.35em;
+  border-radius: 0.14em;
+  background: linear-gradient(to bottom, #fbf7ef, #e3dccd);
+}
+.sy-sheet::before {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  right: 0.2em;
+  top: 0.36em;
+  height: 1px;
+  background: rgba(23, 21, 15, 0.4);
+  box-shadow:
+    0 0.24em 0 rgba(23, 21, 15, 0.28),
+    0 0.48em 0 rgba(23, 21, 15, 0.28);
+}
+.sy-doc-n {
+  flex: 1;
+  min-width: 0;
+}
+.sy-doc-n b {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sy-doc-n small {
+  display: block;
+  font-size: 0.66em;
+  color: rgba(245, 240, 232, 0.5);
+}
+.sy-doc.is-pick {
+  background: rgba(201, 168, 76, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.55);
+}
+.sy-doc.is-old .sy-doc-n b {
+  color: rgba(245, 240, 232, 0.45);
+  text-decoration: line-through;
+}
+.sy-doc.is-old .sy-sheet {
+  opacity: 0.4;
+}
+.sy-q {
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  padding: 0.6em 0.85em;
+  border-radius: 0.9em 0.9em 0.25em 0.9em;
+  background: var(--color-cream);
+  color: #17150f;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+.sy-ans {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  max-width: 96%;
+  margin-top: 0.75em;
+}
+.sy-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #2a2110, #15110a);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.6);
+}
+.sy-ans p {
+  padding: 0.6em 0.85em;
+  border-radius: 0.25em 0.9em 0.9em 0.9em;
+  background: rgba(245, 240, 232, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.1);
+}
+.sy-source {
+  margin: 0.75em 0 0 2.3em;
+  padding: 0.7em 0.85em 0.75em;
+}
+.sy-source-k {
+  font-size: 0.62em;
+  font-weight: 600;
+  color: rgba(23, 21, 15, 0.62);
+}
+.sy-source-k b {
+  margin-right: 0.6em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7a5d12;
+}
+.sy-source-q {
+  margin-top: 0.4em;
+  font-size: 0.76em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.sy-source-q mark {
+  padding: 0.08em 0.12em;
+  background: rgba(201, 168, 76, 0.42);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 04. Business Analytics. */
+.sy-sources {
+  display: grid;
+  gap: 0.6em;
+  width: 100%;
+}
+.sy-source.sy-win {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  margin: 0;
+  padding: 0.7em 0.85em;
+  border-radius: 0.75em;
+  text-align: left;
+}
+.sy-source b,
+.sy-source small {
+  display: block;
+}
+.sy-source b {
+  font-weight: 600;
+  color: var(--color-cream);
+}
+.sy-live {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 0.64em;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--sy-green);
+}
+.sy-live i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--sy-green);
+  box-shadow: 0 0 0 0.25em rgba(52, 211, 153, 0.18);
+}
+.sy-ask {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.65em 0.85em;
+  border-radius: 0.7em;
+  background: rgba(245, 240, 232, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.14);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+.sy-ask svg {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  color: #e6cf85;
+}
+.sy-answer {
+  margin-top: 0.9em;
+}
+.sy-unit {
+  margin-top: 0.8em;
+}
+.sy-chart {
+  display: grid;
+  gap: 0.42em;
+  margin-top: 0.55em;
+}
+.sy-chart li {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr) 3em;
+  align-items: center;
+  gap: 0.7em;
+}
+.sy-track {
+  position: relative;
+  height: 0.85em;
+  border-radius: 0.2em;
+  background: rgba(245, 240, 232, 0.04);
+}
+.sy-track::after {
+  content: "";
+  position: absolute;
+  left: var(--zero, 50%);
+  top: -0.21em;
+  bottom: -0.21em;
+  width: 1px;
+  background: rgba(245, 240, 232, 0.4);
+}
+.sy-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0.2em;
+  background: var(--sy-green);
+}
+.sy-track i.is-neg {
+  background: var(--sy-amber);
+  transform-origin: right center;
+}
+.sy-chart em {
+  font-size: 0.72em;
+  font-style: normal;
+  font-weight: 600;
+  text-align: right;
+  color: var(--sy-green);
+}
+.sy-chart em.is-neg {
+  color: var(--sy-amber);
+}
+.sy-cause {
+  margin-top: 0.85em;
+  padding-top: 0.75em;
+  border-top: 1px solid rgba(245, 240, 232, 0.08);
+}
+.sy-cause + .sy-chips {
+  margin-top: 0.7em;
+}
+
+/* 05. Customer Service. */
+.sy-phone {
+  padding: 0.9em 0.9em 1.1em;
+  border-radius: 1.5em;
+}
+.sy-phone-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  padding-bottom: 0.75em;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.08);
+}
+.sy-phone-top b {
+  font-weight: 600;
+  color: var(--color-cream);
+}
+.sy-time {
+  margin: 0.75em 0 0;
+  text-align: center;
+}
+.sy-chat {
+  display: grid;
+  gap: 0.5em;
+  margin-top: 0.7em;
+}
+.sy-msg {
+  width: fit-content;
+  max-width: 84%;
+  padding: 0.58em 0.8em;
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+.sy-msg.is-c {
+  border-radius: 0.9em 0.9em 0.9em 0.25em;
+  background: rgba(245, 240, 232, 0.09);
+}
+.sy-msg.is-a {
+  margin-left: auto;
+  border-radius: 0.9em 0.9em 0.25em 0.9em;
+  background: rgba(201, 168, 76, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.4);
+}
+.sy-msg small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.8em;
+  color: #e6cf85;
+}
+.sy-msg .sy-chip {
+  display: flex;
+  width: fit-content;
+  margin-top: 0.5em;
+  font-size: 0.8em;
+}
+.sy-done {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.65em 0.75em;
+  border-radius: 0.65em;
+  background: rgba(52, 211, 153, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.25);
+}
+.sy-done b,
+.sy-done small {
+  display: block;
+}
+.sy-done b {
+  font-weight: 600;
+  color: var(--color-cream);
+}
+.sy-ic-ok {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--sy-green);
+}
+.sy-ic-ok svg {
+  width: 0.85em;
+  height: 0.85em;
+}
+.sy-esc {
+  margin-top: 0.6em;
+  padding: 0.8em 0.85em 0.9em;
+  border-radius: 0.65em;
+  background: rgba(242, 163, 58, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(242, 163, 58, 0.45);
+}
+.sy-esc-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sy-amber);
+}
+.sy-esc-tag i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--sy-amber);
+}
+.sy-esc .sy-h {
+  margin-top: 0.4em;
+}
+.sy-rows {
+  display: grid;
+  gap: 0.3em;
+  margin-top: 0.65em;
+}
+.sy-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+/* 06. Car Dealer 360. */
+.sy-wheel {
+  --R: 7.5em;
+  position: relative;
+  flex: none;
+  width: 21em;
+  height: 21.6em;
+  max-width: 100%;
+}
+.sy-wheel .sy-ring {
+  --hole: #111110;
+}
+.sy-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--R) * 2);
+  height: calc(var(--R) * 2);
+  margin: calc(var(--R) * -1) 0 0 calc(var(--R) * -1);
+  border: 1px dashed rgba(245, 240, 232, 0.17);
+  border-radius: 50%;
+}
+.sy-spoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--R);
+  height: 1px;
+  background: linear-gradient(to right, rgba(201, 168, 76, 0.4), rgba(245, 240, 232, 0.06));
+  transform: rotate(var(--a));
+  transform-origin: left center;
+}
+.sy-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-content: center;
+  width: 6.4em;
+  height: 6.4em;
+  margin: -3.2em 0 0 -3.2em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #2a2110, #14110a);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 168, 76, 0.55),
+    0 0 2.6em -0.6em rgba(201, 168, 76, 0.5);
+  text-align: center;
+}
+.sy-hub b {
+  font-size: 1.55em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.sy-hub small {
+  display: block;
+  margin-top: 0.4em;
+  font-size: 0.56em;
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgba(245, 240, 232, 0.66);
+}
+.sy-node {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--R));
+  top: calc(50% + var(--y) * var(--R));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 6.4em;
+  margin: -1.75em 0 0 -3.2em;
+  text-align: center;
+}
+.sy-node .sy-ring {
+  --c: var(--sy-green);
+}
+.sy-node.is-warn .sy-ring {
+  --c: var(--sy-amber);
+}
+.sy-node.is-pick .sy-ring {
+  box-shadow:
+    0 0 0 0.2em #111110,
+    0 0 0 0.32em rgba(201, 168, 76, 0.95);
+}
+.sy-node small {
+  margin-top: 0.4em;
+  padding: 0.1em 0.5em;
+  border-radius: 999px;
+  background: #111110;
+  font-size: 0.66em;
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.85);
+  white-space: nowrap;
+}
+.sy-node.is-pick small {
+  color: #e6cf85;
+}
+.sy-big {
+  font-size: 2em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.sy-big.is-warn {
+  color: var(--sy-amber);
+}
+.sy-bench {
+  position: relative;
+  height: 0.4em;
+  margin-top: 0.95em;
+  border-radius: 999px;
+  background: rgba(245, 240, 232, 0.1);
+}
+.sy-bench i {
+  display: block;
+  width: calc(var(--v, 1) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sy-amber);
+}
+.sy-bench span {
+  position: absolute;
+  top: -0.32em;
+  bottom: -0.32em;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-cream);
+}
+.sy-obs {
+  display: grid;
+  gap: 0.45em;
+  margin-top: 1em;
+}
+.sy-obs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+.sy-prio-k {
+  margin-top: 1em;
+  padding-top: 0.85em;
+  border-top: 1px solid rgba(245, 240, 232, 0.08);
+}
+.sy-prio {
+  display: grid;
+  gap: 0.4em;
+  margin-top: 0.55em;
+}
+.sy-prio li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.sy-prio i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.55);
+  font-size: 0.64em;
+  font-style: normal;
+  font-weight: 700;
+  color: #e6cf85;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Industry pictures (components/industries/pictures): one small      */
+/*  picture per industry on the overview cards, on the rules of the    */
+/*  system pictures above and with the same example data as each       */
+/*  industry's story. Sized in em of .ip-view, which follows the       */
+/*  card's width; the picture itself keeps one fixed shape (.ip-box).  */
+/* ------------------------------------------------------------------ */
+.sy-stage.ip-stage {
+  border-radius: 1.25rem;
+}
+.ip-view {
+  position: relative;
+  height: 17.8em;
+  font-size: 13px;
+  font-size: clamp(10.5px, calc(100cqw / 25.5), 17px);
+  line-height: 1.35;
+  color: var(--color-cream);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ip-box {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 25.5em;
+  height: 100%;
+  transform: translateX(-50%);
+}
+.ip-paper {
+  position: absolute;
+  padding: 0.9em 0.95em 0.85em;
+}
+.ip-paper .ip-k {
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #17150f;
+}
+.ip-paper .ip-s {
+  margin-top: 0.15em;
+  font-size: 0.55em;
+  color: rgba(23, 21, 15, 0.58);
+}
+.ip-lines {
+  display: grid;
+  gap: 0.42em;
+  margin-top: 0.75em;
+}
+.ip-lines li {
+  display: grid;
+  grid-template-columns: 1.6fr 0.5fr 0.7fr;
+  gap: 0.5em;
+}
+.ip-lines i {
+  height: 0.36em;
+  border-radius: 99px;
+  background: rgba(23, 21, 15, 0.16);
+}
+.ip-lines li.is-flag i {
+  background: rgba(214, 130, 20, 0.8);
+}
+.ip-paper .ip-f {
+  margin-top: 0.8em;
+  font-size: 0.55em;
+  font-weight: 600;
+  color: rgba(23, 21, 15, 0.62);
+}
+.ip-win {
+  position: absolute;
+}
+.ip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.45em 0;
+  border-top: 1px solid rgba(245, 240, 232, 0.07);
+  font-size: 0.74em;
+  color: rgba(245, 240, 232, 0.9);
+}
+.ip-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ip-row svg {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--sy-green);
+}
+.ip-row.is-amber {
+  color: var(--sy-amber);
+}
+.ip-row.is-amber::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin: 0 0.27em;
+  border-radius: 50%;
+  background: var(--sy-amber);
+}
+.ip-win .sy-chip {
+  margin-top: 0.75em;
+}
+
+/* Wholesale: the order on paper, then the draft in the ERP. */
+.ip-order .ip-paper {
+  top: 1.5em;
+  left: 1.5em;
+  width: 11.2em;
+  transform: rotate(-4deg);
+}
+.ip-order .ip-win {
+  top: 4em;
+  right: 1.4em;
+  width: 14.8em;
+}
+
+/* Forwarding: two papers that disagree on one figure. */
+.ip-ship .ip-paper {
+  width: 11.4em;
+}
+.ip-ship .ip-paper:nth-child(1) {
+  top: 1.6em;
+  left: 1.3em;
+  transform: rotate(-3deg);
+}
+.ip-ship .ip-paper:nth-child(2) {
+  top: 3.1em;
+  right: 1.3em;
+  transform: rotate(2.5deg);
+}
+.ip-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin-top: 0.8em;
+  padding-top: 0.6em;
+  border-top: 1px solid rgba(23, 21, 15, 0.14);
+  font-size: 0.56em;
+  color: rgba(23, 21, 15, 0.62);
+}
+.ip-kv b {
+  padding: 0.1em 0.4em;
+  border-radius: 0.3em;
+  background: rgba(226, 140, 24, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(196, 116, 10, 0.55);
+  font-size: 1.4em;
+  font-weight: 700;
+  color: #17150f;
+}
+.ip-neq {
+  position: absolute;
+  top: 8.4em;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1em;
+  height: 2.1em;
+  margin-left: -1.05em;
+  border-radius: 50%;
+  background: #17130a;
+  box-shadow:
+    inset 0 0 0 1.5px var(--sy-amber),
+    0 0.6em 1.4em rgba(0, 0, 0, 0.7);
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--sy-amber);
+}
+.ip-foot {
+  position: absolute;
+  top: 12.6em;
+  right: 1.3em;
+  left: 1.3em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45em;
+}
+
+/* Manufacturing: the plan against the new call-off, week by week. */
+.ip-plan .ip-win {
+  top: 1.6em;
+  right: 1.5em;
+  left: 1.5em;
+}
+.ip-bars {
+  display: flex;
+  gap: 0.5em;
+}
+.ip-bars > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+}
+.ip-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.24em;
+  height: 6.2em;
+}
+.ip-pair i {
+  width: 0.95em;
+  height: max(2px, calc(var(--h) * 6.2em));
+  border-radius: 0.22em 0.22em 0 0;
+  background: rgba(245, 240, 232, 0.14);
+  transform-origin: center bottom;
+}
+.ip-pair i + i {
+  background: rgba(245, 240, 232, 0.36);
+}
+.ip-bars .is-changed .ip-pair i + i {
+  background: linear-gradient(to top, #b8963f, #e6cf85);
+}
+.ip-bars b {
+  font-size: 0.62em;
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.5);
+}
+.ip-bars .is-changed b {
+  color: #e6cf85;
+}
+.ip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1.1em;
+  margin-top: 0.85em;
+  padding-top: 0.75em;
+  border-top: 1px solid rgba(245, 240, 232, 0.08);
+  font-size: 0.6em;
+  color: rgba(245, 240, 232, 0.62);
+}
+.ip-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.ip-legend i {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 0.2em;
+  background: rgba(245, 240, 232, 0.16);
+}
+.ip-legend span + span i {
+  background: #d8bd6a;
+}
+.ip-legend .sy-chip {
+  margin: 0 0 0 auto;
+  font-size: 1.12em;
+}
+@keyframes sy-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+[data-on="0"] .ip-pair i {
+  transform: scaleY(0);
+}
+[data-on="1"] .ip-pair i {
+  animation: sy-rise 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Rule pictures (components/system/RulePicture): the three rules of  */
+/*  every project, measured, approved, logged, each as one small       */
+/*  picture. Same colours and build-up as the system pictures.         */
+/* ------------------------------------------------------------------ */
+.rp {
+  --sy-amber: #f2a33a;
+  --sy-green: #34d399;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 10rem;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  background: linear-gradient(to bottom, #191918, #0d0d0c);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.08);
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--color-cream);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.surface-light .rp {
+  box-shadow: 0 1.5rem 3rem -1.75rem rgba(10, 10, 10, 0.6);
+}
+.rp-in {
+  width: min(100%, 19rem);
+  min-width: 0;
+  padding: 0 1.15rem;
+}
+/* Measured: the same task timed before and after. */
+.rp-bars {
+  display: grid;
+  gap: 0.7rem;
+}
+.rp-bars p {
+  display: grid;
+  grid-template-columns: 3.9rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.62);
+}
+.rp-bars i {
+  display: block;
+  height: 0.7rem;
+  border-radius: 99px;
+  background: rgba(245, 240, 232, 0.22);
+  transform-origin: left center;
+}
+.rp-bars p + p {
+  color: #e6cf85;
+}
+.rp-bars p + p i {
+  width: 42%;
+  background: linear-gradient(to right, #b8963f, #e6cf85);
+}
+.rp-cap {
+  margin-top: 0.9rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(245, 240, 232, 0.45);
+}
+[data-on="0"] .rp-bars i {
+  transform: scaleX(0);
+}
+[data-on="1"] .rp-bars i {
+  animation: sy-grow 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+/* Approved: a draft waits for a person. */
+.rp-card {
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.8rem;
+  background: rgba(245, 240, 232, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.1);
+}
+.rp-card > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rp-card .sy-k {
+  font-size: 0.625rem;
+}
+.rp-card ul {
+  display: grid;
+  gap: 0.34rem;
+  margin-top: 0.6rem;
+}
+.rp-card li {
+  height: 0.3rem;
+  border-radius: 99px;
+  background: rgba(245, 240, 232, 0.16);
+}
+.rp-card li:last-child {
+  width: 62%;
+}
+.rp-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 99px;
+  background: var(--color-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0a0a0a;
+}
+.rp-ok svg,
+.rp-done svg,
+.rp-log svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.rp-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sy-green);
+}
+/* Logged: every step leaves a line. */
+.rp-log {
+  display: grid;
+  gap: 0.55rem;
+}
+.rp-log li {
+  display: grid;
+  grid-template-columns: auto 5.6rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.88);
+}
+.rp-log svg {
+  color: var(--sy-green);
+}
+.rp-log i {
+  height: 0.3rem;
+  border-radius: 99px;
+  background: rgba(245, 240, 232, 0.14);
+}
+.rp-log li:nth-child(2) i {
+  width: 70%;
+}
+.rp-log li:last-child {
+  color: #e6cf85;
+}
+.rp-log li:last-child i {
+  width: 85%;
+  background: rgba(201, 168, 76, 0.45);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Process (views/process). .pt: the whole project on one line under  */
+/*  the hero, each step as long as it roughly takes (a row per step    */
+/*  on phones). .ps: one small picture per step, in the tile of the    */
+/*  rule pictures (.rp).                                               */
+/* ------------------------------------------------------------------ */
+.pt {
+  display: grid;
+  gap: 1.15rem;
+}
+.pt-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.pt-n {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #17130b;
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.55);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-gold);
+}
+.pt-bar {
+  width: calc(var(--w) * 1%);
+  height: 0.5rem;
+  border-radius: 99px;
+  background: var(--c);
+  transform-origin: left center;
+}
+.pt-t {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-cream);
+}
+.pt-d {
+  margin-top: 0.15rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #e0c877;
+}
+@media (max-width: 767.98px) {
+  /* Phones: number, name and duration on one line, the bar under them. */
+  .pt-seg {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .pt-top {
+    display: contents;
+  }
+  .pt-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pt-t,
+  .pt-d {
+    margin-top: 0;
+  }
+}
+@media (min-width: 768px) {
+  .pt {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .pt-seg {
+    flex: var(--g) 1 8.25rem;
+    min-width: 0;
+  }
+  .pt-bar {
+    flex: 1;
+    width: auto;
+  }
+}
+[data-on="0"] .pt-bar {
+  transform: scaleX(0);
+}
+[data-on="1"] .pt-bar {
+  animation: sy-grow 0.7s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+
+/* 01, the call: twenty minutes of an hour. */
+.ps-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+.ps-ring {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--color-gold) 0 120deg, rgba(245, 240, 232, 0.13) 120deg 360deg);
+}
+.ps-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0.42rem;
+  border-radius: 50%;
+  background: #131312;
+}
+.ps-ring b {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.ps-ring small {
+  position: relative;
+  margin-top: 0.15rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.6);
+}
+.ps-call .rp-done {
+  margin-top: 0;
+  font-size: 0.8125rem;
+}
+/* 03, the pilot: its price is the first part of the project's. */
+.ps-split {
+  display: flex;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.18);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.ps-split b,
+.ps-split span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ps-split b {
+  width: 34%;
+  background: linear-gradient(to right, #b8963f, #e6cf85);
+  color: #0a0a0a;
+  transform-origin: left center;
+}
+.ps-split span {
+  flex: 1;
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.72);
+}
+[data-on="0"] .ps-split b {
+  transform: scaleX(0);
+}
+[data-on="1"] .ps-split b {
+  animation: sy-grow 0.8s var(--ease-out) both;
+  animation-delay: 0.2s;
+}
+/* 04, the project: your documents, VALOR, your ERP. */
+.ps-flow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.ps-node {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 4rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-align: center;
+  color: rgba(245, 240, 232, 0.72);
+}
+.ps-node > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  background: rgba(245, 240, 232, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(245, 240, 232, 0.15);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-cream);
+}
+.ps-node svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.ps-node.is-valor > span {
+  background: #17130b;
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 168, 76, 0.75),
+    0 0 1.6rem rgba(201, 168, 76, 0.28);
+}
+.ps-node.is-valor {
+  color: #e6cf85;
+}
+.ps-wire {
+  flex: 1 1 1.4rem;
+  min-width: 0.6rem;
+  max-width: 1.9rem;
+  height: 2px;
+  margin-top: 1.5rem;
+  background: linear-gradient(to right, rgba(201, 168, 76, 0.25), rgba(201, 168, 76, 0.95));
+  transform-origin: left center;
+}
+[data-on="0"] .ps-wire {
+  transform: scaleX(0);
+}
+[data-on="1"] .ps-wire {
+  animation: sy-grow 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+/* 05, support: the next process stands on the same base. */
+.ps-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+.ps-blocks {
+  display: flex;
+  gap: 0.4rem;
+}
+.ps-blocks span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 2.2rem;
+  padding: 0 0.4rem;
+  border-radius: 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.15;
+}
+.ps-blocks span:first-child {
+  background: rgba(201, 168, 76, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.6);
+  color: #e6cf85;
+}
+.ps-blocks span:last-child {
+  border: 1px dashed rgba(245, 240, 232, 0.4);
+  color: rgba(245, 240, 232, 0.75);
+}
+.ps-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.75rem;
+  border-radius: 0.65rem;
+  background: rgba(245, 240, 232, 0.1);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.62);
+}

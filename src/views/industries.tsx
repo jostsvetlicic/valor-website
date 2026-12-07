@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container } from "@/components/Container";
 import PageHero from "@/components/PageHero";
-import HeroStack from "@/components/hero/HeroStack";
 import HeroSequence from "@/components/hero/HeroSequence";
-import { IconBoat, IconBuilding, IconCog } from "@/components/Icons";
 import CtaBand from "@/components/CtaBand";
-import { RevealGroup, RevealItem } from "@/components/Reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
+import InView from "@/components/system/InView";
+import IndustryPicture from "@/components/industries/pictures";
 import IndustryDetail from "@/components/industries/IndustryDetail";
 import OneOrder from "@/components/home/OneOrder";
 import OneShipment from "@/components/story/OneShipment";
@@ -25,6 +24,7 @@ const index: Dict<{
   title: [string, string];
   intro: string;
   view: string;
+  example: string;
   otherTitle: string;
   ctaTitle: string;
   cta: string;
@@ -40,6 +40,7 @@ const index: Dict<{
     intro:
       "Three industries where the same data is retyped every day. The same method in each: a one-week test, a pilot, then the project connected to your ERP.",
     view: "View industry",
+    example: "Example data",
     otherTitle: "Hospitality and other businesses",
     ctaTitle: "Not sure where your company fits? Let's look at it together.",
     cta: "Book a discovery call",
@@ -55,6 +56,7 @@ const index: Dict<{
     intro:
       "Tri panoge, kjer se isti podatki vsak dan pretipkavajo. Povsod ista metoda: tedenski test, pilot, nato projekt, povezan z vašim ERP.",
     view: "Poglej panogo",
+    example: "Primer podatkov",
     otherTitle: "Gostinstvo in druga podjetja",
     ctaTitle: "Niste prepričani, kam sodite? Poglejmo skupaj.",
     cta: "Rezervirajte uvodni klic",
@@ -71,7 +73,10 @@ export function IndustriesIndex({ locale }: { locale: Locale }) {
   const t = index[locale];
   return (
     <>
+      {/* One screen: the sentence, then the three industries, each as a picture
+          of its own document (the same example as the story on its page). */}
       <PageHero
+        split
         crumbs={{ locale, items: [{ name: pageNames[locale].industries, path: "/industries" }] }}
         eyebrow={t.eyebrow}
         title={
@@ -80,58 +85,56 @@ export function IndustriesIndex({ locale }: { locale: Locale }) {
           </>
         }
         intro={t.intro}
-        aside={
-          <HeroStack
-            cards={industries.map((ind, i) => {
-              const ic = ind.copy[locale];
-              const Icon = [IconBuilding, IconBoat, IconCog][i] ?? IconBuilding;
-              return { kicker: `${locale === "sl" ? "Panoga" : "Industry"} 0${i + 1}`, title: ic.name, text: ic.tagline, icon: <Icon className="h-5 w-5" /> };
-            })}
-          />
-        }
-      />
-      <section className="surface-panel border-t border-cream/[0.06] py-20 md:py-28">
-        <Container>
-          <RevealGroup as="ul" stagger={0.08} className="grid gap-4 md:grid-cols-2">
-            {industries.map(({ slug, copy }) => {
-              const c = copy[locale];
-              return (
-                <RevealItem as="li" key={slug} hoverLift className="h-full">
-                  <Link
-                    href={href(locale, `/industries/${slug}`)}
-                    className="group flex h-full flex-col rounded-3xl border border-cream/[0.08] bg-charcoal p-8 transition-colors duration-300 hover:border-gold/70"
-                  >
-                    <span className="eyebrow">{c.shortName}</span>
-                    <h2 className="mt-4 font-display t-subhead text-cream">{c.name}</h2>
-                    <p className="mt-3 flex-1 t-lead text-grey">{c.tagline}</p>
-                    <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-gold">
+      >
+        <RevealGroup as="ul" stagger={0.09} className="grid gap-5 lg:grid-cols-3">
+          {industries.map(({ slug, copy }) => {
+            const c = copy[locale];
+            return (
+              <RevealItem as="li" key={slug} hoverLift className="h-full">
+                <Link
+                  href={href(locale, `/industries/${slug}`)}
+                  className="group flex h-full flex-col rounded-[1.75rem] border border-cream/[0.09] bg-charcoal p-3 transition-colors duration-300 hover:border-gold/70 md:flex-row md:items-stretch lg:flex-col"
+                >
+                  <InView amount={0.35} className="md:w-[46%] md:shrink-0 lg:w-auto">
+                    <div className="sy-stage ip-stage">
+                      <IndustryPicture slug={slug} locale={locale} />
+                      <span className="sy-example">{t.example}</span>
+                    </div>
+                  </InView>
+                  <div className="flex flex-1 flex-col px-4 pb-4 pt-6 md:justify-center md:px-8 md:py-6 lg:justify-start lg:px-5 lg:pb-5 lg:pt-7">
+                    <h2 className="font-display text-2xl font-semibold leading-tight text-cream md:text-[1.625rem]">{c.name}</h2>
+                    <p className="mt-3 text-[1.0625rem] leading-relaxed text-grey">{c.tagline}</p>
+                    <span className="mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-semibold text-gold lg:mt-auto lg:pt-7">
                       {t.view}
-                      <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
+                      <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
                         →
                       </span>
                     </span>
-                  </Link>
-                </RevealItem>
-              );
-            })}
-            <RevealItem as="li" className="h-full">
-              <div className="flex h-full flex-col rounded-3xl border border-dashed border-cream/20 p-8">
-                <h2 className="font-display t-subhead text-cream">{t.otherTitle}</h2>
-                <p className="mt-3 flex-1 t-lead text-grey">{t.otherText}</p>
-                <a
-                  href={brand.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-gold"
-                >
-                  {t.otherCta}
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </RevealItem>
-          </RevealGroup>
-        </Container>
-      </section>
+                  </div>
+                </Link>
+              </RevealItem>
+            );
+          })}
+        </RevealGroup>
+
+        {/* Everyone else, in one line. */}
+        <Reveal className="mt-5 flex flex-col gap-4 rounded-[1.5rem] border border-dashed border-cream/20 px-6 py-5 md:flex-row md:items-center md:justify-between md:gap-10 md:px-8">
+          <p className="text-[1.0625rem] leading-relaxed text-grey">
+            <strong className="font-semibold text-cream">{t.otherTitle}.</strong> {t.otherText}
+          </p>
+          <a
+            href={brand.bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex shrink-0 items-center gap-2 text-[0.9375rem] font-semibold text-gold"
+          >
+            {t.otherCta}
+            <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+              →
+            </span>
+          </a>
+        </Reveal>
+      </PageHero>
 
       <CtaBand title={t.ctaTitle} cta={t.cta} />
     </>
@@ -193,7 +196,7 @@ export function IndustryView({ slug, locale }: { slug: string; locale: Locale })
           serviceType: locale === "sl" ? "Avtomatizacija dokumentov z AI" : "AI document automation",
         })}
       />
-      <IndustryDetail industry={c} locale={locale} story={industryStory(slug, locale)} />
+      <IndustryDetail industry={c} slug={slug} pairs={industry.pairs} locale={locale} story={industryStory(slug, locale)} />
     </>
   );
 }

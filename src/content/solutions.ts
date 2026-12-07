@@ -3,16 +3,22 @@
  * source pages. Solution 06 (dealer) is translated from the English version,
  * because the Slovenian source describes a different dealer product.
  *
- * `reference` holds client/reference claims and status badges from the source
- * material. They render only when FEATURES.solutionReferences is true, turn it
- * on only once VALOR can stand behind each reference.
+ * `reference` holds client/reference claims from the source material: where
+ * it stands, who it was for and what was built, with nothing added. They
+ * render only when FEATURES.solutionReferences is true, which today means the
+ * preview and localhost, never the live site (see config/features). Publish
+ * them only once VALOR can stand behind each reference.
  * // TODO: real content required, confirm which references VALOR may claim.
  */
 
 import type { Dict } from "@/i18n";
 
 export type SolutionReference = {
+  /** Where it stands: live, delivered, pilot. */
   status: string;
+  /** Who it was built for, as far as they may be named. */
+  client: string;
+  /** What was built, in one or two sentences. */
   text: string;
   /** Replaces the generic savings note when references are shown. */
   note?: string;
@@ -103,8 +109,9 @@ const solutionsEn: Solution[] = [
     before: "3 to 4 hours to find one qualified lead",
     after: "8 seconds. AI-qualified, verified, and ready.",
     reference: {
-      status: "Live · Fable Labs",
-      text: "Reference: built and tested on Fable Labs' own outreach process. Data and results are ours, available for review.",
+      status: "Live",
+      client: "Fable Labs",
+      text: "Built and tested on Fable Labs' own outreach process. Data and results are ours, available for review.",
     },
   },
   {
@@ -149,8 +156,9 @@ const solutionsEn: Solution[] = [
     after:
       "Companies actively expanding, with a specific reason to reach out today.",
     reference: {
-      status: "Delivered · NDA",
-      text: "Reference: market-entry research for a distributor in the automotive industry. Delivered July 2026. 26 qualified targets delivered, each with current evidence.",
+      status: "Delivered · July 2026",
+      client: "Distributor in the automotive industry (NDA)",
+      text: "Market-entry research. 26 qualified targets delivered, each with current evidence.",
       note: "Delivered reference scope: 26 qualified targets, each supported by current, dated evidence.",
     },
   },
@@ -198,8 +206,9 @@ const solutionsEn: Solution[] = [
     after:
       "Any employee gets a verified answer from your own documents, instantly.",
     reference: {
-      status: "Live · Private references",
-      text: "Reference: Fable Labs' own operating knowledge system. A client version has also been developed for a multi-entity financial business (NDA).",
+      status: "Live",
+      client: "Fable Labs and a financial group (NDA)",
+      text: "Fable Labs' own operating knowledge system. A client version has also been developed for a multi-entity financial business.",
     },
   },
   {
@@ -250,8 +259,9 @@ const solutionsEn: Solution[] = [
       "Finance exports one file, operations another: 3 days to reconcile a report that's already outdated",
     after: "The CEO asks in plain language. The answer arrives in 30 seconds.",
     reference: {
-      status: "Live · Nuanu Creative City",
-      text: "Reference: Nuanu Creative City, Bali, a portfolio of 40+ businesses and projects. The CEO queries the system directly about profit, loss, and performance. Client name disclosed with permission.",
+      status: "Live",
+      client: "Nuanu Creative City, Bali",
+      text: "A portfolio of 40+ businesses and projects. The CEO queries the system directly about profit, loss, and performance. Client name disclosed with permission.",
       savingsLabel: "Measured impact",
       note: "The measured improvement applies to selected reporting workflows.",
     },
@@ -300,8 +310,9 @@ const solutionsEn: Solution[] = [
     after:
       "First response in under 10 seconds, 24/7, ready to book or escalate.",
     reference: {
-      status: "Pilot · Jakarta",
-      text: "Reference: customer-service pilot for a business in the services sector in Jakarta. AI receptionist responds across channels: WhatsApp, web, and voice.",
+      status: "Pilot",
+      client: "Services business, Jakarta",
+      text: "Customer-service pilot. An AI receptionist responds across channels: WhatsApp, web, and voice.",
     },
   },
   {
@@ -441,8 +452,9 @@ const solutionsSl: Solution[] = [
     before: "3 do 4 ure za en kvalificiran lead",
     after: "8 sekund. Kvalificiran z AI, preverjen in pripravljen.",
     reference: {
-      status: "V uporabi · Fable Labs",
-      text: "Referenca: zgrajeno in preizkušeno na lastnem prodajnem procesu Fable Labs. Podatki in rezultati so naši, na voljo za vpogled.",
+      status: "V uporabi",
+      client: "Fable Labs",
+      text: "Zgrajeno in preizkušeno na lastnem prodajnem procesu Fable Labs. Podatki in rezultati so naši, na voljo za vpogled.",
     },
   },
   {
@@ -485,8 +497,9 @@ const solutionsSl: Solution[] = [
     before: "Tedni raziskovanja seznamov, ki zastarijo, preden pokličete",
     after: "Podjetja, ki se aktivno širijo, s konkretnim razlogom za stik danes.",
     reference: {
-      status: "Izvedeno · NDA",
-      text: "Referenca: raziskava za vstop na trg za distributerja v avtomobilski industriji. Izvedeno julija 2026. Dostavljenih 26 kvalificiranih ciljev, vsak z aktualnimi dokazi.",
+      status: "Izvedeno · julij 2026",
+      client: "Distributer v avtomobilski industriji (NDA)",
+      text: "Raziskava za vstop na trg. Dostavljenih 26 kvalificiranih ciljev, vsak z aktualnimi dokazi.",
       note: "Obseg referenčnega projekta: 26 kvalificiranih ciljev, vsak podprt z aktualnimi, datiranimi dokazi.",
     },
   },
@@ -532,8 +545,9 @@ const solutionsSl: Solution[] = [
     before: "30 minut iskanja pravilnika, ki bi ga morali najti v 30 sekundah",
     after: "Vsak zaposleni takoj dobi preverjen odgovor iz vaših lastnih dokumentov.",
     reference: {
-      status: "V uporabi · zasebne reference",
-      text: "Referenca: lasten operativni sistem znanja Fable Labs. Različica za stranko je bila razvita tudi za finančno skupino z več podjetji (NDA).",
+      status: "V uporabi",
+      client: "Fable Labs in finančna skupina (NDA)",
+      text: "Lasten operativni sistem znanja Fable Labs. Različica za stranko je bila razvita tudi za finančno skupino z več podjetji.",
     },
   },
   {
@@ -577,8 +591,9 @@ const solutionsSl: Solution[] = [
     before: "Finance izvozijo eno datoteko, operativa drugo: 3 dni za usklajeno poročilo, ki je že zastarelo",
     after: "Direktor vpraša v navadnem jeziku. Odgovor pride v 30 sekundah.",
     reference: {
-      status: "V uporabi · Nuanu Creative City",
-      text: "Referenca: Nuanu Creative City, Bali, portfelj več kot 40 podjetij in projektov. Direktor sistem neposredno sprašuje o dobičku, izgubi in uspešnosti. Ime stranke je objavljeno z dovoljenjem.",
+      status: "V uporabi",
+      client: "Nuanu Creative City, Bali",
+      text: "Portfelj več kot 40 podjetij in projektov. Direktor sistem neposredno sprašuje o dobičku, izgubi in uspešnosti. Ime stranke je objavljeno z dovoljenjem.",
       savingsLabel: "Izmerjeni učinki",
       note: "Izmerjena izboljšava velja za izbrane poročevalske procese.",
     },
@@ -624,8 +639,9 @@ const solutionsSl: Solution[] = [
     before: "Zgrešeni klici po delovnem času, vsako povpraševanje čaka na človeka",
     after: "Prvi odgovor v manj kot 10 sekundah, 24/7, pripravljen za rezervacijo ali predajo.",
     reference: {
-      status: "Pilot · Džakarta",
-      text: "Referenca: pilot podpore strankam za storitveno podjetje v Džakarti. AI receptor odgovarja prek vseh kanalov: WhatsApp, splet in glas.",
+      status: "Pilot",
+      client: "Storitveno podjetje, Džakarta",
+      text: "Pilot podpore strankam. AI receptor odgovarja prek vseh kanalov: WhatsApp, splet in glas.",
     },
   },
   {
