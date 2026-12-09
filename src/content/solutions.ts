@@ -5,9 +5,9 @@
  *
  * `reference` holds client/reference claims from the source material: where
  * it stands, who it was for and what was built, with nothing added. They
- * render only when FEATURES.solutionReferences is true, which today means the
- * preview and localhost, never the live site (see config/features). Publish
- * them only once VALOR can stand behind each reference.
+ * render only when FEATURES.solutionReferences is true, which it is not on
+ * any build since the owner removed them (9 Dec 2026). Turn it on only once
+ * VALOR can stand behind each reference.
  * // TODO: real content required, confirm which references VALOR may claim.
  */
 

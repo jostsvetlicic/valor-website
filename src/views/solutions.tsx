@@ -7,7 +7,7 @@ import { Reveal } from "@/components/Reveal";
 import { BookCallButton } from "@/components/Button";
 import InView from "@/components/system/InView";
 import { STEP_AT, SystemPicture } from "@/components/solutions/systems";
-import { FEATURES, REFERENCES_PREVIEW_ONLY } from "@/config/features";
+import { FEATURES } from "@/config/features";
 import { readingGuideByLocale, solutionsByLocale, type Solution } from "@/content/solutions";
 import { systemCopy } from "@/content/solutionSystems";
 import { type Dict, type Locale } from "@/i18n";
@@ -29,8 +29,6 @@ type Ui = {
   approve: string;
   bestFit: string;
   reference: string;
-  previewOnly: string;
-  previewOnlyHint: string;
   stepsAria: string;
   details: string;
   closingTitle: [string, string];
@@ -63,8 +61,6 @@ const ui: Dict<Ui> = {
     approve: "You approve",
     bestFit: "Best fit",
     reference: "Reference",
-    previewOnly: "Preview only",
-    previewOnlyHint: "Shown on the preview for review. Not on the live site until confirmed.",
     stepsAria: "How it works, in four steps",
     details: "The full description",
     closingTitle: ["Start with the workflow that", "hurts most."],
@@ -96,8 +92,6 @@ const ui: Dict<Ui> = {
     approve: "Vi odobrite",
     bestFit: "Najbolj primerno za",
     reference: "Referenca",
-    previewOnly: "Samo predogled",
-    previewOnlyHint: "Prikazano v predogledu za pregled. Na objavljeni strani šele po potrditvi.",
     stepsAria: "Kako deluje, v štirih korakih",
     details: "Celoten opis",
     closingTitle: ["Začnemo s postopkom, ki", "boli najbolj."],
@@ -126,7 +120,6 @@ const INK = {
     number: "border border-gold/50 bg-obsidian text-gold",
     refCard: "border-gold/25 bg-gold/[0.05]",
     refChip: "bg-gold/15 text-gold",
-    previewChip: "border-cream/30 text-cream/60",
     track: "bg-cream/[0.12]",
   },
   light: {
@@ -139,7 +132,6 @@ const INK = {
     number: "bg-obsidian text-gold",
     refCard: "border-obsidian/10 bg-[#fcfaf6]",
     refChip: "bg-obsidian text-gold",
-    previewChip: "border-obsidian/30 text-obsidian/60",
     track: "bg-obsidian/[0.12]",
   },
 } as const;
@@ -243,11 +235,6 @@ function SolutionBlock({ s, t, index, locale }: { s: Solution; t: Ui; index: num
                 <p className="flex flex-wrap items-center gap-2.5">
                   <span className={`${LABEL} ${ink.soft}`}>{t.reference}</span>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ink.refChip}`}>{ref.status}</span>
-                  {REFERENCES_PREVIEW_ONLY && (
-                    <span title={t.previewOnlyHint} className={`rounded-full border border-dashed px-2.5 py-1 text-xs ${ink.previewChip}`}>
-                      {t.previewOnly}
-                    </span>
-                  )}
                 </p>
                 <p className={`mt-3 font-display text-lg font-semibold leading-snug ${ink.head}`}>{ref.client}</p>
                 <p className={`mt-1.5 text-[0.9375rem] leading-relaxed ${ink.text}`}>{ref.text}</p>

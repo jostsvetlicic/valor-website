@@ -6,23 +6,6 @@
  * the genuine content (real reviews, real project screenshots, real logos).
  */
 
-/**
- * True on localhost and on Vercel preview builds, never on the live site
- * (set in next.config.ts). A flag set to IS_PREVIEW shows its content to the
- * owner for review while the live site keeps rendering nothing.
- */
-export const IS_PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
-
-/**
- * The owner's yes to publishing the /solutions references. While false they
- * show on the preview and localhost only, each marked "Preview only".
- * // TODO: real content required, the owner's yes for each reference
- */
-const SOLUTION_REFERENCES_APPROVED = false;
-
-/** True while the /solutions references are visible only because this is a preview. */
-export const REFERENCES_PREVIEW_ONLY = !SOLUTION_REFERENCES_APPROVED && IS_PREVIEW;
-
 export const FEATURES = {
   // References & reviews. Renders nothing while false.
   // Flip to true only when real reviews exist. // TODO: real content required
@@ -50,10 +33,11 @@ export const FEATURES = {
   references: false,
 
   // /solutions client references (Nuanu, Jakarta pilot, NDA work, etc.), from
-  // the owner's source pages. Shown on the preview and localhost only, so the
-  // owner can review them; the live site renders none until VALOR confirms it
-  // may claim each one (SOLUTION_REFERENCES_APPROVED above).
-  solutionReferences: SOLUTION_REFERENCES_APPROVED || IS_PREVIEW,
+  // the owner's source pages. Off on every build: the owner removed them on
+  // 9 Dec 2026 and will add references later. Turn on only once VALOR
+  // confirms it may claim each one.
+  // // TODO: real content required, the owner's yes for each reference
+  solutionReferences: false,
 
   // Partner network block in the team section (CoreUnlock, InternumAI).
   // Off: the site presents VALOR as one team (owner's call, October 2026).
