@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { BookCallButton } from "@/components/Button";
-import ClientRow from "@/components/home/ClientRow";
+import ClientRow, { hasClientRow } from "@/components/home/ClientRow";
 import HeroPass from "@/components/home/HeroPass";
 import { brand } from "@/config/brand";
 import { href, type Dict, type Locale } from "@/i18n";
@@ -28,7 +28,8 @@ const enter = (delay: number, y = 16, duration = 0.6) =>
 
 /**
  * Homepage hero, on one centre line: the sentence, the pitch, one button,
- * then a single moving picture of the work (HeroPass) and the client names.
+ * then a single moving picture of the work (HeroPass) and, when switched on
+ * (FEATURES.brandLogos), the client names.
  */
 export default function Hero({ locale = "en" }: { locale?: Locale }) {
   const t = copy[locale];
@@ -83,9 +84,11 @@ export default function Hero({ locale = "en" }: { locale?: Locale }) {
         <HeroPass locale={locale} />
       </div>
 
-      <div style={enter(560)} className="enter mx-auto mt-11 w-full max-w-7xl px-6 md:mt-14 md:px-10">
-        <ClientRow locale={locale} />
-      </div>
+      {hasClientRow && (
+        <div style={enter(560)} className="enter mx-auto mt-11 w-full max-w-7xl px-6 md:mt-14 md:px-10">
+          <ClientRow locale={locale} />
+        </div>
+      )}
     </section>
   );
 }

@@ -16,11 +16,12 @@ export const FEATURES = {
   // // TODO: real content required
   selectedBuilds: false,
 
-  // Client logo ticker below the hero. Renders nothing while false OR while
-  // content/brands.ts is empty. On since 11 Nov 2026: the owner confirmed
-  // every listed client agreed to be named. Names show as wordmarks until
-  // logo files are added. // TODO: real content required, client logo files
-  brandLogos: true,
+  // "Trusted by" client names under the homepage hero (components/home/
+  // ClientRow). Renders nothing while false OR while content/brands.ts is
+  // empty. Off since 9 Dec 2026 at the owner's request: references come back
+  // later, with the reviews. Every listed client agreed to be named (11 Nov).
+  // // TODO: real content required, client logo files
+  brandLogos: false,
 
   // Founder welcome video on the homepage. Off at launch until the music bed
   // ("Bubbles Drop", Cosmonkey) is licensed or replaced.

@@ -15,8 +15,11 @@ const ui: Dict<{ label: string; aria: string }> = {
  * is replaced by the logo, shown in one colour). Renders nothing until
  * FEATURES.brandLogos is on and content/brands.ts has verified entries.
  */
+/** Whether the row has anything to show (the hero leaves out its slot otherwise). */
+export const hasClientRow = FEATURES.brandLogos && verifiedBrands.length > 0;
+
 export default function ClientRow({ locale = "en", className }: { locale?: Locale; className?: string }) {
-  if (!FEATURES.brandLogos || verifiedBrands.length === 0) return null;
+  if (!hasClientRow) return null;
   const t = ui[locale];
   return (
     <section aria-label={t.aria} className={className}>
